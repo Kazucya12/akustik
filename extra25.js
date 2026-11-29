@@ -123,7 +123,7 @@
   function paintPop(){
     var el=Q('#x25pop');if(!el||!S)return;
     var L=lists.x25p||[];
-    if(!L.length){el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="em">Belum ada lagu yang bisa diputar. Jika ini terus terjadi, cek kuota YouTube.</div>';return}
+    if(!L.length){el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="em">Belum ada lagu yang bisa diputar. Jika ini terus terjadi, cek kuota pencarian.</div>';return}
     var n=S.more?10:5,show=L.slice(0,n);
     lists.x25s=show;
     el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="x25ol">'+show.map(function(t,i){
@@ -156,7 +156,7 @@
   function about(){
     var el=Q('#x25ab');if(!el||!S)return;
     var a=S.a,mine=own(a.name).length;
-    el.innerHTML='<div class="sec"><h3>Tentang</h3></div><div class="x25ab"><div class="x25abi" style="background-image:url(\''+img(a).replace(/'/g,'%27')+'\')"><div><b>'+E(a.name)+'</b><small>'+(a.subs?fmtN(a.subs)+' subscriber':'Channel YouTube')+(mine?' · '+mine+' lagu di koleksimu':'')+'</small></div></div></div>';
+    el.innerHTML='<div class="sec"><h3>Tentang</h3></div><div class="x25ab"><div class="x25abi" style="background-image:url(\''+img(a).replace(/'/g,'%27')+'\')"><div><b>'+E(a.name)+'</b><small>'+(a.subs?fmtN(a.subs)+' subscriber':'Channel')+(mine?' · '+mine+' lagu di koleksimu':'')+'</small></div></div></div>';
   }
 
   /* ---------- aksi ---------- */

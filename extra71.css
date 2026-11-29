@@ -1,0 +1,6 @@
+/* Loopify v4.71 - kontrol layar Video (pasangan extra71.js) */
+#x71c{display:flex;align-items:center;gap:10px;margin:12px 2px 0;color:var(--mu);font-size:11px}
+#x71p{width:40px;height:40px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
+#x71p svg{width:18px;height:18px;fill:currentColor}
+#x71s{flex:1;min-width:0;accent-color:var(--p2)}
+#x71a,#x71b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}

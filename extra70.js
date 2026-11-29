@@ -1,6 +1,6 @@
 /* Loopify v4.70 - Merapikan layar Lirik dan halaman artis agar mirip Spotify (pasangan extra70.css). Dimuat setelah extra69.js.
    1) Tombol Terjemahan, Sinkron lirik, dan Layar Penuh digabung jadi satu baris alat.
-   2) Halaman artis: header dengan gradasi warna, tombol putar bulat, daftar lagu bernomor. */
+   2) Halaman artis dan album: header dengan gradasi warna, tombol putar bulat, daftar lagu bernomor. */
 (function(){
   'use strict';
   if(window.__x70)return;window.__x70=1;
@@ -42,9 +42,18 @@
       nx.classList.add('a70p');nx.setAttribute('aria-label','Putar semua');
     }
   }
+  function album(){
+    var sv=document.getElementById('x26sv');
+    if(!sv)return;
+    var hero=sv.parentElement;
+    if(!hero||hero.classList.contains('a70a'))return;
+    hero.classList.add('a70a');
+    var at=document.getElementById('x26at');
+    if(at)at.classList.add('a70c','a70t');
+  }
   var raf=0;
   new MutationObserver(function(){
     if(raf)return;
-    raf=requestAnimationFrame(function(){raf=0;try{artist()}catch(e){}});
+    raf=requestAnimationFrame(function(){raf=0;try{artist()}catch(e){}try{album()}catch(e){}});
   }).observe(document.body,{childList:true,subtree:true});
 })();

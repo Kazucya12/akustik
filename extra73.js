@@ -47,13 +47,22 @@
   }
   /* strict = hanya hasil Deezer (untuk menyambung antrean) */
   async function related(t,from,avoid){
-    var name=singer(t.artist),j={},mk=window.__dz63&&window.__dz63.mk;
-    if(name&&!GEN.test(name)){
-      try{var r=await fetch('/api/artist?radio='+encodeURIComponent(name));if(r.ok)j=await r.json()}catch(e){}
-    }
+    var name=singer(t.artist),mk=window.__dz63&&window.__dz63.mk,X=window.x74&&window.x74.on()?window.x74:null;
+    async function radio(n){try{var r=await fetch('/api/artist?radio='+encodeURIComponent(n));if(r.ok)return await r.json()}catch(e){}return{}}
+    var j=name&&!GEN.test(name)?await radio(name):{};
     function conv(a){return mk&&Array.isArray(a)?a.map(function(x){var o=mk(x);o.rel=1;return o}):[]}
     var mine=(from||[]).filter(function(x){return x&&nrm(singer(x.artist))===nrm(name)});
-    var out=pickRel(t,[{list:conv(j.same).concat(mine),max:8},{list:byTaste(conv(j.similar)),max:12}],20,avoid);
+    var same=conv(j.same).concat(mine),sim=byTaste(conv(j.similar)),lang=X?await X.seed(t):'';
+    if(lang){
+      /* v4.79: hanya lagu sebahasa; kalau kurang, ambil dari artis lain berbahasa sama */
+      same=await X.keep(t,lang,same);sim=await X.keep(t,lang,sim);from=from&&await X.keep(t,lang,from);
+      if(pickRel(t,[{list:same,max:8},{list:sim,max:12}],20,avoid).length<10){
+        var extra=await Promise.all(X.seeds(t,lang).map(radio)),more=[];
+        for(var i=0;i<15;i++)extra.forEach(function(e){var x=e&&e.same&&e.same[i];if(x)more.push(x)});
+        sim=sim.concat(await X.keep(t,lang,conv(more)));
+      }
+    }
+    var out=pickRel(t,[{list:same,max:8},{list:sim,max:12}],20,avoid);
     /* Deezer tidak punya artisnya / gagal: pakai lagu lain (judul beda) dari hasil pencarian */
     if(from&&out.length<5)out=out.concat(pickRel(t,[{list:from,max:20}],20-out.length,(avoid||[]).concat(out)));
     return out;
@@ -67,10 +76,11 @@
     var from=l.slice(),token=++TOKEN;
     lists.srq=[t];_P('srq',0);            /* lagu pilihan langsung diputar */
     /* isi sementara dari hasil pencarian, supaya "Berikutnya" tidak mengulang lagu yang sama */
-    var temp=pickRel(t,[{list:from,max:20}],20);
+    var temp=pickRel(t,[{list:window.x74&&window.x74.on()?window.x74.quick(t,from):from,max:20}],20);
     temp.forEach(function(x){q.push(x)});refresh();
     related(t,from).then(function(a){
-      if(token!==TOKEN||q.indexOf(t)<0||!a.length)return;     /* antrean sudah diganti */
+      if(token!==TOKEN||q.indexOf(t)<0)return;     /* antrean sudah diganti */
+      if(!a.length)return;
       var head=q.slice(0,qi+1),keep=q.slice(qi+1).filter(function(x){return temp.indexOf(x)<0});  /* tambahan dari pengguna tetap ada */
       var have={};head.concat(keep).forEach(function(x){if(x){have[x.id]=1;have['t:'+title(x.title)]=1}});
       q=head.concat(keep,a.filter(function(x){return!have[x.id]&&!have['t:'+title(x.title)]}));

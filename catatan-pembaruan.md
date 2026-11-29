@@ -1,4 +1,2 @@
-Impor playlist lebih andal: semua lagu dicari dan bisa dicoba ulang
-Pesan error pembaruan lebih jelas
-Penjelasan singkat sebelum izin diminta
-Perbaikan kecil di pengaturan
+Pencarian lirik kini menampilkan lagu dan penyanyinya, bukan channel bernama mirip
+Catatan "Yang baru" tetap tampil saat GitHub membatasi permintaan

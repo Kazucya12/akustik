@@ -245,7 +245,7 @@
       +SW.map(function(x){return'<button class="ac6'+(a.toLowerCase()==x[0]?' sel':'')+'" style="--c6:'+x[0]+'" aria-label="'+x[1]+'" onclick="accSet(\''+x[0]+'\')"></button>'}).join('')
       +'<button class="ac6 auto'+(a==='auto'?' sel':'')+'" aria-label="Otomatis dari sampul" onclick="accSet(\'auto\')"></button>';
     return'<div class="sec"><h3>Crossfade antar lagu</h3></div><div class="chips">'+ch+'</div>'
-      +'<div class="ft" onclick="cfgTg(\'gl\')"><div>Tanpa jeda antar lagu<br><small>Eksperimental. Lagu berikutnya mulai sedikit lebih awal. Untuk file perangkat dan stream langsung, bukan video YouTube. Tidak aktif bila Crossfade menyala.</small></div><i class="sw '+(cfg.gl?'on':'')+'"></i></div>'
+      +'<div class="ft" onclick="cfgTg(\'gl\')"><div>Tanpa jeda antar lagu<br><small>Eksperimental. Lagu berikutnya mulai sedikit lebih awal. Untuk file perangkat dan stream langsung, bukan video. Tidak aktif bila Crossfade menyala.</small></div><i class="sw '+(cfg.gl?'on':'')+'"></i></div>'
       +'<div class="sec"><h3>Warna aksen</h3></div><div class="ac6row">'+sw+'</div><small style="display:block;margin:-2px 2px 8px">Bulat paling kanan: warna otomatis mengikuti sampul lagu.</small>'
       +'<div class="ft" onclick="hapTg()"><div>Getar halus<br><small>Getar singkat saat menekan tombol dan menggeser</small></div><i class="sw '+(cfg.hap!==false?'on':'')+'"></i></div>';
   }
@@ -259,7 +259,7 @@
       +'<circle cx="60" cy="60" r="54" fill="url(#eg6)" opacity=".16"/><circle cx="60" cy="60" r="40" fill="none" stroke="url(#eg6)" stroke-width="2" opacity=".55"/><circle cx="60" cy="60" r="26" fill="none" stroke="url(#eg6)" stroke-width="2" opacity=".35"/>'
       +'<path d="M54 78V42l28-8v32" fill="none" stroke="url(#eg6)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="78" r="8" fill="url(#eg6)"/><circle cx="75" cy="66" r="8" fill="url(#eg6)"/></svg>'
       +'<b>Belum ada musik</b><small>Tambahkan lagu dari perangkatmu, cari musik online, atau bawa playlist dari Spotify.</small>'
-      +'<div class="emp6-b"><button class="btn" onclick="pick()">＋ Tambah lagu</button><button class="btn g" onclick="go(\'explore\')">Cari musik online</button><button class="btn g" onclick="impOpen()">⇩ Impor dari Spotify / YouTube</button></div></div>';
+      +'<div class="emp6-b"><button class="btn" onclick="pick()">＋ Tambah lagu</button><button class="btn g" onclick="go(\'explore\')">Cari musik online</button><button class="btn g" onclick="impOpen()">⇩ Impor dari Spotify / link playlist</button></div></div>';
   }
   var _prof=V.profile;
   V.profile=function(){var h=_prof.call(V);

@@ -9,7 +9,7 @@
   window.goOff41=function(){rbP=0;var L=list(),tot=0;L.forEach(function(t){tot+=(t.blob&&t.blob.size)||0});
     sub(shd('Unduhan Offline')+'<div class="pcard x41s"><div><b>'+L.length+' lagu</b><br><small>'+mb(tot)+' di perangkat · bisa diputar tanpa internet</small></div>'+
       (L.length?'<button class="btn g" style="flex:none;padding:9px 14px;font-size:13px" onclick="x41All()">▶ Putar</button>':'')+'</div>'+
-      (L.length?rows('dl41',L,1):'<div class="em">Belum ada lagu yang diunduh. Buka pemutar lalu ketuk ikon unduh. Lagu yang bisa disimpan hanya yang diizinkan artisnya; lagu YouTube tidak bisa.</div>'))};
+      (L.length?rows('dl41',L,1):'<div class="em">Belum ada lagu yang diunduh. Buka pemutar lalu ketuk ikon unduh. Lagu yang bisa disimpan hanya yang diizinkan artisnya; lagu dari video tidak bisa.</div>'))};
   window.x41All=function(){var L=list();if(!L.length)return;lists.dl41=L;play(L,0);openP()};
   function apply(){try{var v=document.getElementById('v');if(!v||v.querySelector('[data-x41]'))return;
     var h=v.querySelector('h1');if(!h||h.textContent!=='Profil')return;

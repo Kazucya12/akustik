@@ -37,6 +37,7 @@
     if(FIL=='all'&&h)h+='<div class="sec"><h3>Lagu</h3></div>';
     b.innerHTML=h;if(r)r.style.display=(FIL=='ar'||FIL=='pl')?'none':'';
   }
+  window.x73Art=function(){try{rnd()}catch(e){}};
   var _ds=doSearch;
   doSearch=async function(s){await _ds(s);try{rnd()}catch(e){}};
 
@@ -45,7 +46,7 @@
   function fmtN(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(n)}
   function subT(a){return a.src=='yt'?(a.subs?fmtN(a.subs)+' subscriber · ':'')+'Artis':a.src=='au'?(a.subs?fmtN(a.subs)+' pengikut · ':'')+'Audius':'Di koleksimu'}
   function fetchArtists(q){
-    if(!q||ARC[q]!==undefined)return;ARC[q]=null;
+    if(!q||ARC[q]!==undefined||window.x73Hold===q)return;ARC[q]=null;   /* v4.75: selagi mengetik, tunggu Enter */
     fetch('/api/artist?q='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){ARC[q]=Array.isArray(a)?a:[];try{rnd()}catch(e){}});
   }
   window.x16AG=function(i){var a=(window.x16A||[])[i];if(!a)return;if(a.id)x16Ch(a);else artistPg(a.name)};

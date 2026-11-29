@@ -48,13 +48,14 @@ doSearch=async function(s){
   r.innerHTML=skel6(6);shR();
   const k=s.trim().toLowerCase();
   const loc=mineAll().filter(t=>(t.title+' '+t.artist).toLowerCase().includes(k)).slice(0,8);
-  const [on,vd]=await Promise.allSettled([srch(s),ytSearch(s,sord,2)]);
+  const op=srch(s);
+  const [on,vd]=await Promise.allSettled([op,window.x73V?window.x73V(s,sord,op):ytSearch(s,sord,2)]);
   if(lq!==s||smode!='a')return;
   const o=on.status=='fulfilled'?on.value.slice(0,20):[],v=vd.status=='fulfilled'?vd.value.slice(0,o.length<8?40:10):[];
   lres=null;
   const sec=t=>`<div class="sec"><h3>${t}</h3></div>`;
   agH=(loc.length?sec('Di Library')+rows('sl',loc):'')+(o.length?rows('sr',o):'')+(v.length?rows('sv',v):'');
-  if(!agH)agH=vd.status=='rejected'?'<div class="em">'+esc(ytMsg(vd.reason))+'</div>':on.status=='rejected'?'<div class="em">Tidak bisa terhubung. Periksa internet atau ganti sumber.</div>':'<div class="em">Tidak ada hasil. Coba kata kunci lain.</div>';
+  if(!agH)agH=vd.status=='rejected'?'<div class="em">'+esc(ytMsg(vd.reason))+'</div>':on.status=='rejected'?'<div class="em">'+x73Err(on.reason&&on.reason.status)+'</div>':'<div class="em">Tidak ada hasil. Coba kata kunci lain.</div>';
   else shAdd(s);
   r.innerHTML=agH;shR();
 };

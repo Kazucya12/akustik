@@ -189,6 +189,24 @@ module.exports = async (req, res) => {
   const b = base();
   if (!b) { res.status(501).json({ error: 'JIOSAAVN_API_URL belum diatur di Vercel' }); return; }
   try {
+    if (action === 'plays') {
+      // v4.75: jumlah putar per lagu { id: angka }. songdata=true lebih lambat, jadi dipanggil terpisah dan di-cache lama.
+      const q = clip(u.searchParams.get('q'), 100);
+      const out = {};
+      if (q) {
+        try {
+          const j = await jget(b + '/song/?query=' + encodeURIComponent(q) + '&lyrics=false&songdata=true', 9000);
+          const arr = Array.isArray(j) ? j : (j && (j.songs || j.data || j.results)) || [];
+          for (const x of Array.isArray(arr) ? arr : []) {
+            const n = +(x && (x.play_count || x.playCount || (x.more_info && x.more_info.play_count))) || 0;
+            if (x && x.id && n > 0) out[String(x.id).slice(0, 40)] = n;
+          }
+          res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=259200');
+        } catch (e) { res.setHeader('Cache-Control', 'no-store'); }
+      }
+      res.status(200).json(out);
+      return;
+    }
     if (action === 'search') {
       const q = clip(u.searchParams.get('q'), 100);
       if (!q) { res.status(200).json([]); return; }

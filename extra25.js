@@ -59,7 +59,7 @@
   }
 
   /* ---------- halaman ---------- */
-  function get(url,k){return fetch(url).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(j){return j[k]||[]})}
+  function get(url,k){return x73Get(url).then(function(j){var l=j[k]||[];if(j.err)l.err=j.err;return l})}
   function mk(x){return Object.assign(mkV(x.id,x.title,x.artist),{rmx:x.rmx,v:x.v,ts:x.ts,d:x.d})}
   function open(a){
     try{clp()}catch(e){}
@@ -96,6 +96,7 @@
       // cadangan: pencarian video channel (lebih mahal, hanya kalau jalur hemat kosong)
       return get('/api/artist?src=yt&id='+encodeURIComponent(a.id)+'&name='+encodeURIComponent(a.name),'tracks');
     }).then(function(t){
+      if(!t.length&&t.err){if(S&&S.key==key){S.err=t.err;fill([])}return}   /* gagal: jangan disimpan, supaya bisa dicoba lagi */
       DATA[key]=t.map(mk);
       if(S&&S.key==key)fill(DATA[key]);
     });
@@ -123,7 +124,7 @@
   function paintPop(){
     var el=Q('#x25pop');if(!el||!S)return;
     var L=lists.x25p||[];
-    if(!L.length){el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="em">Belum ada lagu yang bisa diputar. Jika ini terus terjadi, cek kuota pencarian.</div>';return}
+    if(!L.length){el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="em">'+E(S.err||'Belum ada lagu yang bisa diputar.')+'</div>';return}
     var n=S.more?10:5,show=L.slice(0,n);
     lists.x25s=show;
     el.innerHTML='<div class="sec"><h3>Populer</h3></div><div class="x25ol">'+show.map(function(t,i){

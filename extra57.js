@@ -1,18 +1,18 @@
-/* Loopify v4.50 - Pengaturan dirapikan jadi 4 grup yang bisa dilipat: Tampilan, Pemutar & Suara, Notifikasi & Lirik, Lainnya.
+/* Loopify v4.50 - Pengaturan dirapikan jadi 5 grup yang bisa dilipat: Tampilan, Pemutar & Suara, Lirik, Notifikasi, Data & Aplikasi (v4.72: Lirik dipisah dari Notifikasi, Lainnya diganti Data & Aplikasi).
    Hanya memindahkan baris yang sudah dibuat modul lain (semua tombol dan sakelar tetap sama), jadi tidak mengubah fungsi apa pun.
    Dimuat paling akhir (setelah extra56.js) karena modul-modul itu menyisipkan baris ke Pengaturan lewat pembungkus setR.
    Semua grup tertutup tiap Pengaturan dibuka; yang dibuka
    pengguna hanya diingat selama panel masih tampil (supaya tidak menutup sendiri saat sakelar ditekan). Kalau ada yang gagal, Pengaturan tampil seperti sebelumnya. */
 (function(){
   'use strict';
-  var G=[['tampil','Tampilan'],['pemutar','Pemutar & Suara'],['notif','Notifikasi & Lirik'],['lain','Lainnya']];
+  var G=[['tampil','Tampilan'],['pemutar','Pemutar & Suara'],['lirik','Lirik'],['notif','Notifikasi'],['lain','Data & Aplikasi']];
   /* sakelar (cfgTg) -> grup */
   var KEY={fade:'pemutar',nv:'pemutar',dmx:'pemutar',rsm:'pemutar',ar:'pemutar',
-    npn:'notif',ntfOff:'notif',lyn:'notif',lkf:'notif',ovl:'notif',eco:'tampil',lg44:'tampil'};
+    npn:'notif',ntfOff:'notif',lyn:'lirik',lkf:'lirik',ovl:'lirik',eco:'tampil',lg44:'tampil'};
   /* judul bagian -> grup */
   var HEAD={'Tema':'tampil','Warna aksen':'tampil','Jenis musik':'pemutar','Crossfade antar lagu':'pemutar',
-    'Posisi lirik mengambang':'notif','Ukuran lirik mengambang':'notif','Transparansi lirik mengambang':'notif',
-    'Ukuran lirik':'notif','Pengingat waktu dengar':'notif','Pemutar':'pemutar','Lainnya':'lain'};
+    'Posisi lirik mengambang':'lirik','Ukuran lirik mengambang':'lirik','Transparansi lirik mengambang':'lirik',
+    'Ukuran lirik':'lirik','Pengingat waktu dengar':'notif','Pemutar':'pemutar','Lainnya':'lain'};
   var DROP={'Pemutar':1,'Lainnya':1}; /* judul umum: digantikan judul grup */
   /* blok sisipan modul lain -> grup */
   var WRAP={x30row:'pemutar',x37row:'lain',x38row:'lain',x56row:'notif'};
@@ -35,7 +35,7 @@
 
   /* Tentukan tiap elemen anak #sp masuk grup mana (belum memindahkan apa pun). */
   function plan(sp){
-    var out={tampil:[],pemutar:[],notif:[],lain:[]},top=[],drop=[],cur='lain',seen=false;
+    var out={tampil:[],pemutar:[],lirik:[],notif:[],lain:[]},top=[],drop=[],cur='lain',seen=false;
     [].slice.call(sp.children).forEach(function(el){
       if(has(el,'hd'))return;
       var w=wrapG(el);

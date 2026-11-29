@@ -45,7 +45,7 @@
     if (!track) return;
 
     if (track.yt) {
-      say('Lagu YouTube tidak bisa disimpan offline');
+      say('Lagu ini tidak bisa disimpan offline');
       return;
     }
 
@@ -194,7 +194,7 @@
     if (!cur) return;
 
     if (cur.yt) {
-      say('Lagu YouTube tidak bisa disimpan offline');
+      say('Lagu ini tidak bisa disimpan offline');
       return;
     }
 

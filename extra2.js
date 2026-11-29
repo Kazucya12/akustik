@@ -105,7 +105,7 @@ window.selPlGo=async function(i){
 /* tombol Pilih di Library, Explore, Playlist, Artis */
 const _lib=V.library;
 V.library=function(){return _lib.call(V).replace('<h1>Library</h1><button class="ib g" onclick="goSet()">⚙</button>','<h1>Library</h1><div style="display:flex;gap:8px"><button class="ib g" onclick="selTog()" style="'+(SEL.on?'color:var(--p2)':'')+'">☑</button><button class="ib g" onclick="goSet()">⚙</button></div>')
-  .replace('onclick="$(\'#fpl\').click()">Impor</button></div>','onclick="$(\'#fpl\').click()">Impor</button></div><button class="btn g" style="margin-top:8px" onclick="impOpen()">⇩ Impor dari Spotify / YouTube</button>')};
+  .replace('onclick="$(\'#fpl\').click()">Impor</button></div>','onclick="$(\'#fpl\').click()">Impor</button></div><button class="btn g" style="margin-top:8px" onclick="impOpen()">⇩ Impor dari Spotify / link playlist</button>')};
 const _ex=V.explore;
 V.explore=function(){return _ex.call(V).replace(/(onclick="setMode\('v'\)">Video<\/span>)/,'$1<span class="chip '+(SEL.on?'a':'')+'" onclick="selTog();go(\'explore\')">☑ Pilih</span>')};
 const hdSel=()=>{const s=document.querySelector('#sp .hd span');if(s){s.style.width='auto';s.innerHTML='<button class="ib g" onclick="selTog()">☑</button>'}};
@@ -128,7 +128,7 @@ async function matchOne(w){
 }
 window.impOpen=function(){
   clp();
-  sub(`${shd('Impor Playlist')}<p style="color:var(--mu);font-size:13px;margin:4px 0 12px">Tempel link playlist atau album Spotify, atau link playlist YouTube. Lagu dicocokkan ke versi yang bisa diputar penuh. Playlist harus publik.</p><input class="in" id="iu" placeholder="open.spotify.com/playlist/… atau youtube.com/playlist?list=…"><div style="color:var(--mu);font-size:12px;text-align:center;margin:12px 0">atau tempel daftar lagu, satu per baris</div><textarea class="in" id="it" rows="6" placeholder="Judul - Artis"></textarea><button class="btn" id="imb" style="margin-top:12px" onclick="impRun()">Mulai Impor</button><div id="ip" style="margin-top:14px"></div>`);
+  sub(`${shd('Impor Playlist')}<p style="color:var(--mu);font-size:13px;margin:4px 0 12px">Tempel link playlist atau album Spotify, atau link playlist video. Lagu dicocokkan ke versi yang bisa diputar penuh. Playlist harus publik.</p><input class="in" id="iu" placeholder="open.spotify.com/playlist/… atau youtube.com/playlist?list=…"><div style="color:var(--mu);font-size:12px;text-align:center;margin:12px 0">atau tempel daftar lagu, satu per baris</div><textarea class="in" id="it" rows="6" placeholder="Judul - Artis"></textarea><button class="btn" id="imb" style="margin-top:12px" onclick="impRun()">Mulai Impor</button><div id="ip" style="margin-top:14px"></div>`);
 };
 const ytKey=w=>'impyt:'+clean(w.title+' '+w.artist);
 async function ytFind(w){
@@ -148,7 +148,7 @@ async function ytFind(w){
   return t;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const ytMsg=(f,n)=>f=='quota'?'Kuota pencarian YouTube hari ini habis, jadi sisa lagu belum dicari. Yang sudah ketemu tetap tersimpan. Kuota reset sekitar jam 15.00 WIB, lalu ketuk "Coba cari lagi".':f=='key'?'YOUTUBE_API_KEY belum diatur di Vercel, jadi pencarian YouTube tidak jalan.':f=='404'?'Endpoint pencarian YouTube tidak ditemukan di server (/api/yt-music).':n?n+' lagu gagal dicari karena server sibuk atau koneksi putus. Ketuk "Coba cari lagi".':'';
+const ytMsg=(f,n)=>f=='quota'?'Kuota pencarian hari ini habis, jadi sisa lagu belum dicari. Yang sudah ketemu tetap tersimpan. Kuota reset sekitar jam 15.00 WIB, lalu ketuk "Coba cari lagi".':f=='key'?'YOUTUBE_API_KEY belum diatur di Vercel, jadi pencarian video tidak jalan.':f=='404'?'Endpoint pencarian video tidak ditemukan di server (/api/yt-music).':n?n+' lagu gagal dicari karena server sibuk atau koneksi putus. Ketuk "Coba cari lagi".':'';
 /* Cari versi YouTube untuk indeks `idx`. out[k]: objek video = ketemu, null = memang tidak ada, undefined = gagal/belum dicari.
    429 batas per menit: tunggu lalu ulangi. Error lain: ulangi sampai 3x. Kuota habis / key kosong / endpoint hilang: berhenti dan kembalikan alasannya. */
 async function ytBatch(items,idx,out,onP){
@@ -184,7 +184,7 @@ function impCard(){
   const lb=k=>it[k].title+(it[k].artist?' - '+it[k].artist:'');
   const note=ytMsg(L.fatal,fl.length);
   const lw=it.map((_,k)=>k).filter(k=>!L.res[k]&&L.ytf[k]&&L.ytf[k].low);
-  e.innerHTML='<div class="pcard"><b>'+esc(L.name)+'</b><br><small>'+m+' lagu cocok'+(v?', '+v+' dipakai sebagai video YouTube':'')+(nf.length?', '+nf.length+' tidak ditemukan':'')+(fl.length?', '+fl.length+' belum berhasil dicari':'')+'</small>'
+  e.innerHTML='<div class="pcard"><b>'+esc(L.name)+'</b><br><small>'+m+' lagu cocok'+(v?', '+v+' dipakai sebagai video':'')+(nf.length?', '+nf.length+' tidak ditemukan':'')+(fl.length?', '+fl.length+' belum berhasil dicari':'')+'</small>'
     +(note?'<small style="display:block;margin-top:8px">'+esc(note)+'</small>':'')
     +(lw.length?'<small style="display:block;margin-top:8px;opacity:.8">Mungkin kurang cocok ('+lw.length+'), cek dulu: '+lw.slice(0,5).map(k=>esc(lb(k))).join('; ')+(lw.length>5?'…':'')+'</small>':'')
     +(nf.length?'<small style="display:block;margin-top:8px;opacity:.8">Tidak ditemukan: '+nf.slice(0,6).map(k=>esc(lb(k))).join('; ')+(nf.length>6?'…':'')+'</small>':'')
@@ -220,7 +220,7 @@ window.impRun=async function(){
     await Promise.all([worker(),worker(),worker(),worker()]);
     const ytf=new Array(items.length);
     const miss=[];items.forEach((w,k)=>{if(!res[k]&&!(from=='youtube'&&w.id))miss.push(k)});
-    const fatal=await ytBatch(items,miss,ytf,(d,n)=>prog('Mencari versi YouTube '+d+' dari '+n+'…',d/n*100));
+    const fatal=await ytBatch(items,miss,ytf,(d,n)=>prog('Mencari versi lagu '+d+' dari '+n+'…',d/n*100));
     const tr=[],seen=new Set();
     items.forEach((w,k)=>{
       let t=res[k];

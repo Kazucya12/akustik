@@ -156,6 +156,7 @@
   lyGo=function(){HOLD=0;return _lg.apply(this,arguments)};
 
   /* 5b. geser sinkron per lagu: waktu baris dihitung ulang di alOf (dipakai pemutar dan layar penuh) */
+  window.x67Reset=function(id){delete OFF[id];try{ls.set('ly67o',OFF)}catch(e){}};
   var _alOf=alOf;
   alOf=function(t){
     var a=_alOf.apply(this,arguments);

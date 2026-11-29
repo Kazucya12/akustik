@@ -322,6 +322,7 @@ module.exports = async (req, res) => {
     }
     if (!q) { res.status(200).json([]); return; }
     const r = await Promise.allSettled([ytArtists(q)]);
+    if (r[0].status === 'rejected') throw r[0].reason;
     const out = r.flatMap((x) => (x.status === 'fulfilled' ? x.value : []));
     // yang namanya sama persis dengan kata kunci tampil lebih dulu
     const ql = q.toLowerCase();
@@ -329,6 +330,8 @@ module.exports = async (req, res) => {
     if (!out.length) res.setHeader('Cache-Control', 'public, s-maxage=300');
     res.status(200).json(out.slice(0, 8));
   } catch (e) {
-    res.status(502).json({ error: 'Gagal memuat artis' });
+    res.setHeader('Cache-Control', 'no-store');
+    if (/HTTP (403|429)/.test(String(e && e.message))) res.status(429).json({ error: 'Kuota YouTube habis atau API key ditolak', code: 'quota' });
+    else res.status(502).json({ error: 'Gagal memuat artis' });
   }
 };

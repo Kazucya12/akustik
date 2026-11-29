@@ -1,5 +1,5 @@
 /* Loopify v4.22 - Semua Artis: kumpulkan semua nama artis dari koleksimu (lagu, favorit, riwayat, playlist, diikuti),
-   lalu cari nama + foto channel YouTube-nya lewat /api/artist (hanya YouTube). Foto disimpan di perangkat 30 hari
+   lalu cari nama + foto channel-nya lewat /api/artist (hanya YouTube). Foto disimpan di perangkat 30 hari
    supaya kuota YouTube hemat. Plus pencarian artis bebas di YouTube. Dimuat setelah extra23.js (pasangan extra24.css). */
 (function(){
   'use strict';
@@ -78,7 +78,7 @@
     var vis=q?A:A.slice(0,SHOW),h='';
     h+=vis.length?'<div class="x24g">'+vis.map(function(x){return card(x,A.indexOf(x))}).join('')+'</div>':'<div class="em">'+(L.length?'Tidak ada artis dengan nama itu di koleksimu.':'Belum ada artis. Tambahkan lagu, favorit, atau putar video dulu.')+'</div>';
     var miss=L.filter(function(x){var c=cget(x.n);return c&&c.m&&!c.deep});
-    if(!q&&miss.length)h+='<button class="btn g x24m" onclick="x24Deep()">Cari '+Math.min(8,miss.length)+' foto yang belum ketemu (pakai ±100 kuota YouTube per artis)</button>';
+    if(!q&&miss.length)h+='<button class="btn g x24m" onclick="x24Deep()">Cari '+Math.min(8,miss.length)+' foto yang belum ketemu (pakai ±100 kuota per artis)</button>';
     if(!q&&A.length>SHOW)h+='<button class="btn g x24m" onclick="x24More()">Muat '+Math.min(STEP,A.length-SHOW)+' artis lagi ('+(A.length-SHOW)+' tersisa)</button>';
     return h;
   }
@@ -86,11 +86,11 @@
     var q=String(FQ).trim();
     if(q.length<2)return'';
     var r=YQ[q];
-    if(r===undefined)return'<div class="sec"><h3>Di YouTube</h3></div><div class="em">Mencari “'+E(q)+'” di YouTube…</div>';
-    if(!r.length)return'<div class="sec"><h3>Di YouTube</h3></div><div class="em">Tidak ada channel yang cocok.</div>';
+    if(r===undefined)return'<div class="sec"><h3>Artis online</h3></div><div class="em">Mencari “'+E(q)+'” online…</div>';
+    if(!r.length)return'<div class="sec"><h3>Artis online</h3></div><div class="em">Tidak ada channel yang cocok.</div>';
     window.x24Y=r;
-    return'<div class="sec"><h3>Di YouTube</h3></div><div class="x24g">'+r.map(function(x,i){
-      return'<div class="x24c yt" onclick="x24GoY('+i+')"><div class="x24r"><img src="'+E(x.img||fb(x.name))+'" data-n="'+E(x.name)+'" alt="" loading="lazy" onerror="x24E(this)"></div><b>'+E(x.name)+'</b><small>'+(x.subs?fmtN(x.subs)+' subscriber':'Channel YouTube')+'</small></div>';
+    return'<div class="sec"><h3>Artis online</h3></div><div class="x24g">'+r.map(function(x,i){
+      return'<div class="x24c yt" onclick="x24GoY('+i+')"><div class="x24r"><img src="'+E(x.img||fb(x.name))+'" data-n="'+E(x.name)+'" alt="" loading="lazy" onerror="x24E(this)"></div><b>'+E(x.name)+'</b><small>'+(x.subs?fmtN(x.subs)+' subscriber':'Channel')+'</small></div>';
     }).join('')+'</div>';
   }
   function paint(){
@@ -140,8 +140,8 @@
     var top=L.filter(function(x){var c=cget(x.n);return c&&c.img}).slice(0,3);
     sub(shd('Semua Artis')+
       '<div class="x24h"><div class="x24hb"><b>Semua artis kamu</b><span id="x24s"></span></div></div>'+
-      '<div class="x24sr"><input id="x24i" type="search" placeholder="Cari artis di koleksimu atau YouTube" autocomplete="off" oninput="x24Q(this.value)"></div>'+
-      '<div id="x24w" class="x24w" style="display:none">Foto channel belum bisa dimuat. Cek <code>YOUTUBE_API_KEY</code> di Vercel atau kuota harian YouTube. Coba lagi besok atau buka ulang halaman ini.</div>'+
+      '<div class="x24sr"><input id="x24i" type="search" placeholder="Cari artis di koleksimu atau online" autocomplete="off" oninput="x24Q(this.value)"></div>'+
+      '<div id="x24w" class="x24w" style="display:none">Foto channel belum bisa dimuat. Cek <code>YOUTUBE_API_KEY</code> di Vercel atau kuota harian. Coba lagi besok atau buka ulang halaman ini.</div>'+
       '<div id="x24l"></div><div id="x24y"></div>');
     paint();loadVisible();
   };
@@ -150,7 +150,7 @@
   var _al=window.arList;
   window.arList=function(){
     var h=_al.apply(this,arguments);
-    return'<div class="x24bn" onclick="x24Open()"><div class="x24bi">✨</div><div><b>Semua Artis</b><small>Nama dan foto channel YouTube</small></div><span>›</span></div>'+h;
+    return'<div class="x24bn" onclick="x24Open()"><div class="x24bi">✨</div><div><b>Semua Artis</b><small>Nama dan foto channel</small></div><span>›</span></div>'+h;
   };
   function home(v){
     var all=collect().slice(0,12);if(!all.length)return;

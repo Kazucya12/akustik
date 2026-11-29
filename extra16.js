@@ -43,7 +43,7 @@
   /* ---------- 2. Profil artis seperti channel (Lagu / Remix / Koleksimu) + Ikuti ---------- */
   var ARC={},CH=null,CHC={},CHN={};
   function fmtN(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' jt':n>=1e3?Math.round(n/1e3)+' rb':String(n)}
-  function subT(a){return a.src=='yt'?(a.subs?fmtN(a.subs)+' subscriber · ':'')+'YouTube':a.src=='au'?(a.subs?fmtN(a.subs)+' pengikut · ':'')+'Audius':'Di koleksimu'}
+  function subT(a){return a.src=='yt'?(a.subs?fmtN(a.subs)+' subscriber · ':'')+'Artis':a.src=='au'?(a.subs?fmtN(a.subs)+' pengikut · ':'')+'Audius':'Di koleksimu'}
   function fetchArtists(q){
     if(!q||ARC[q]!==undefined)return;ARC[q]=null;
     fetch('/api/artist?q='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){ARC[q]=Array.isArray(a)?a:[];try{rnd()}catch(e){}});

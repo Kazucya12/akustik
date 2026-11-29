@@ -179,7 +179,7 @@
       }catch(e){err=e;if(e&&(e.status==429||e.status==501||e.status==403))break}
     }
     t.nf=1;
-    x48Note(err?ytMsg(err):'"'+t.title+'" tidak ditemukan di YouTube. Lanjut ke lagu berikutnya.');
+    x48Note(err?ytMsg(err):'"'+t.title+'" tidak ditemukan. Lanjut ke lagu berikutnya.');
     return false;
   };
   window.x48Pt=function(i){

@@ -270,11 +270,40 @@ async function deezerSearch(q, res) {
   }
 }
 
+// /api/artist?radio=nama -> { same: [...], similar: [...] }  (lagu artis itu + artis mirip, dari Deezer; tanpa kuota YouTube)
+async function deezerRadio(name, res) {
+  const dz = (p) => jget('https://api.deezer.com/' + p, {}, 4500);
+  const map = (x) => ({
+    id: String(x.id), title: clip(x.title, 160), artist: clip(x.artist && x.artist.name, 100),
+    album: clip(x.album && x.album.title, 120), img: httpsOnly(x.album && (x.album.cover_medium || x.album.cover)),
+    d: x.duration > 0 ? x.duration : 0, r: x.rank > 0 ? x.rank : 0,
+  });
+  const top = async (id, n) => ((await dz('artist/' + id + '/top?limit=' + n)).data || []).filter((x) => x && x.id && x.title && x.artist).map(map);
+  try {
+    const found = await dz('search/artist?limit=5&q=' + encodeURIComponent(name));
+    const a = (found.data || []).find((x) => x && /^\d+$/.test(String(x.id)) && dzKey(x.name) === dzKey(name));
+    if (!a) { res.setHeader('Cache-Control', 'public, s-maxage=3600'); res.status(200).json({ same: [], similar: [] }); return; }
+    const rel = await dz('artist/' + a.id + '/related?limit=5').catch(() => ({}));
+    const ids = (rel.data || []).filter((x) => x && /^\d+$/.test(String(x.id))).slice(0, 5).map((x) => x.id);
+    const r = await Promise.allSettled([top(a.id, 15), ...ids.map((id) => top(id, 4))]);
+    const val = r.map((x) => (x.status === 'fulfilled' ? x.value : []));
+    const similar = [];                              // bergiliran antar artis supaya tidak menumpuk satu nama
+    for (let i = 0; i < 4; i++) val.slice(1).forEach((l) => { if (l[i]) similar.push(l[i]); });
+    res.setHeader('Cache-Control', val[0].length ? 'public, s-maxage=86400, stale-while-revalidate=259200' : 'no-store');
+    res.status(200).json({ same: val[0], similar });
+  } catch (e) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ same: [], similar: [] });
+  }
+}
+
 module.exports = async (req, res) => {
   if (!(await require('./_rl')(req, res, 'ar', 60, 60))) return;
   const u = new URL(req.url, 'http://x').searchParams;
   const ds = clip(u.get('dsearch'), 100);
   if (ds) { await deezerSearch(ds, res); return; }
+  const rd = clip(u.get('radio'), 100);
+  if (rd) { await deezerRadio(rd, res); return; }
   const q = clip(u.get('q'), 100), id = clip(u.get('id'), 60), src = u.get('src') === 'yt' ? 'yt' : 'au';
   const name = clip(u.get('name'), 100);
   const n = Math.min(30, Math.max(1, parseInt(u.get('n'), 10) || 8));

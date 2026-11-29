@@ -45,11 +45,12 @@
     var bt=Q('#x26sv');
     var paint=function(){var on=isSaved(al.id);bt.textContent=on?'✓ Tersimpan di Library':'＋ Simpan ke Library';bt.className='x26sv'+(on?' on':'')};
     bt.onclick=function(){var on=saveTg(al);toast(on?'Album disimpan':'Album dihapus dari Library');paint()};paint();
-    fetch('/api/artist?src=yt&album='+encodeURIComponent(al.id)).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}}).then(function(j){
+    x73Get('/api/artist?src=yt&album='+encodeURIComponent(al.id)).then(function(j){
       var t=(j.tracks||[]).map(function(x){return Object.assign(mkV(x.id,x.title,x.artist),{rmx:x.rmx})});
       lists.x26al=t;
       var el=Q('#x26at'),sm=Q('.x16hd small');
       if(sm)sm.textContent='Album · '+(al.artist||'')+' · '+t.length+' lagu';
+      if(j.err){if(sm)sm.textContent='Album · '+(al.artist||'');if(el)el.innerHTML='<div class="em">'+E(j.err)+'</div>';return}
       if(el)el.innerHTML=t.length?'<div class="x16pb"><button class="btn" onclick="P(\'x26al\',0)">▶ Putar</button><button class="btn g" onclick="lists.x26al=lists.x26al.slice().sort(function(){return Math.random()-.5});P(\'x26al\',0)">⤮ Acak</button></div>'+rows('x26al',t):'<div class="em">Album kosong atau tidak bisa diputar.</div>';
     });
   };

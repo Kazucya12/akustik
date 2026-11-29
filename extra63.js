@@ -41,7 +41,7 @@
   /* ---------- katalog ---------- */
   function mk(x){
     return{id:'d'+x.id,dz:1,did:x.id,rec:1,title:String(x.title||'').slice(0,200),artist:String(x.artist||'Tidak diketahui').slice(0,100),
-      img:x.img||'',dalb:x.album||'',dur:+x.d||0,h:hh(x.title||x.id)};
+      img:x.img||'',dalb:x.album||'',dur:+x.d||0,pop:+x.r||0,h:hh(x.title||x.id)};
   }
   function cat(s){
     var k=String(s).trim().toLowerCase();

@@ -70,6 +70,7 @@
     }
     return null;
   }
+  window.x50Reset=function(id){delete cdone[id];delete tried[id];delete EST[id];delete AUTO[id];ls.set('ly50e',EST);ls.set('ly50a',AUTO)};
   if(typeof fetchLy=='function'){
     var _fl=fetchLy;
     fetchLy=async function(t){

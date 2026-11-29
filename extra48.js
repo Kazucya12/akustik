@@ -207,8 +207,54 @@
   }
   function artistsFor(q,all){
     var A=window.x16A||[],out=[];
-    A.forEach(function(a,i){if(a&&a.name){var s=score(q,a.name);if(s>=(all?25:40))out.push({a:a,i:i,s:s+(a.v?4:0)+(a.src?2:0)})}});
+    A.forEach(function(a,i){if(a&&a.name&&!a.der){var s=score(q,a.name);if(s>=(all?25:40))out.push({a:a,i:i,s:s+(a.v?4:0)+(a.src?2:0)})}});
     out.sort(function(x,y){return y.s-x.s});
+    return out;
+  }
+  /* ---------- v4.73: artis harus benar-benar penyanyi, bukan channel yang namanya mirip lirik/judul ---------- */
+  function cleanName(s){return norm(s).replace(/\b(official|vevo|topic|music|channel|resmi)\b/g,' ').replace(/\s+/g,' ').trim()}
+  function firstSinger(s){return String(s||'').split(/\s*(?:,|&|;|\bfeat\.?\s|\bft\.?\s)\s*/i)[0].replace(/\s*-\s*topic$/i,'').trim()}
+  var NOSINGER=/(lyric|lirik|karaoke|^(youtube|lagu saya|tidak diketahui|various artists|radio|link kustom)$)/i;
+  function isSinger(name,S){
+    var n=cleanName(name);
+    return !!n&&!NOSINGER.test(name)&&S.slice(0,8).some(function(o){return cleanName(firstSinger(o.t.artist))===n});
+  }
+  function isRealArtist(q,a,S){
+    var nq=norm(q),n=cleanName(a.name);if(!nq||!n)return false;
+    var w=nq.split(' ').length;
+    var match=n.indexOf(nq)===0||(nq.indexOf(n+' ')===0&&w-n.split(' ').length<=1)||(nq.length>=5&&lev(nq,n)<=1);
+    if(!match)return false;
+    return !a.src||isSinger(a.name,S)||(w<=3&&(!!a.v||(+a.subs||0)>=100000));
+  }
+  /* daftar artis = artis yang namanya memang cocok + penyanyi dari lagu teratas */
+  function withSingers(A,S){
+    var out=A.slice(),seen={},list=window.x16A||(window.x16A=[]);
+    out.forEach(function(o){seen[cleanName(o.a.name)]=1});
+    S.slice(0,6).forEach(function(o){
+      var name=firstSinger(o.t.artist),k=cleanName(name);
+      if(!k||seen[k]||NOSINGER.test(name)||out.length>=6)return;
+      seen[k]=1;
+      var i=-1;list.forEach(function(a,x){if(i<0&&a&&cleanName(a.name)===k&&(a.der||a.id))i=x});
+      if(i<0){i=list.length;list.push({src:'',id:'',name:name,img:o.t.img||'',subs:0,v:0,der:1})}
+      out.push({a:list[i],i:i,s:0});
+    });
+    return out;
+  }
+  /* penyanyi hasil turunan belum punya channel: cari dulu saat diketuk */
+  var _ag=window.x16AG;
+  window.x16AG=function(i){
+    var a=(window.x16A||[])[i];
+    if(!a||!a.der||typeof window.x16Ch!='function')return _ag&&_ag(i);
+    fetch('/api/artist?q='+encodeURIComponent(a.name)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(l){
+      var c=(Array.isArray(l)?l:[]).filter(function(x){return x&&x.id&&cleanName(x.name)===cleanName(a.name)})[0];
+      if(c)window.x16Ch(c);else artistPg(a.name);
+    });
+  };
+  /* potongan lirik: urutan mesin pencari (yang paham lirik) didahulukan, hasil lain menyusul */
+  function lyricFirst(G,S){
+    var seen={},out=[];
+    G.forEach(function(t,i){var k=norm(t.title)+'|'+norm(t.artist);if(!seen[k]){seen[k]=1;out.push({t:t,s:60,src:'x48lw',i:i})}});
+    S.forEach(function(o){var k=norm(o.t.title)+'|'+norm(o.t.artist);if(!seen[k]){seen[k]=1;out.push(o)}});
     return out;
   }
   function playlistsFor(q){
@@ -357,13 +403,14 @@
       return h+sk;
     }
     ensureSg(q);needAl();ensureIt(q);
-    var S=mergeSongs(q),A=artistsFor(q,ST.f=='ar'),AB=albumsFor(q),PL=playlistsFor(q),f=ST.f,LY=lyricHits(q);
+    var S=mergeSongs(q),A=artistsFor(q,ST.f=='ar').filter(function(o){return isRealArtist(q,o.a,S)}),AB=albumsFor(q),PL=playlistsFor(q),f=ST.f,LY=lyricHits(q);
     window.x48A=AB.map(function(o){return o.al});window.x48L=LY;
     h+=fixH(q);
     if(f=='sg'){
       h+=sortH();
       h+=S.length?S.slice(0,60).map(songRow).join(''):noneH();
     }else if(f=='ar'){
+      A=withSingers(A,S);
       h+=secH('Artis');
       if(A.length)h+=A.map(artistRow).join('');
       else{h+='<div class="em">'+(Date.now()-ST.doneT<5000?'Mencari artis…':'Tidak ada artis yang cocok.')+'</div>';if(Date.now()-ST.doneT<5000)setTimeout(sched,5200)}
@@ -375,10 +422,15 @@
       h+=secH('Playlist');
       h+=PL.length?PL.map(plRow).join(''):'<div class="em">Tidak ada playlist yang cocok di Library.</div>';
     }else{
-      var top=pickTop(S,A,AB,PL),weak=!top||top.s<55;
-      if(weak)ensureLyw(q,S);
-      var LW=weak&&LYW[q]&&LYW[q].length?LYW[q].slice(0,3):[];
-      if(!top&&!S.length&&!A.length&&!AB.length&&!PL.length&&!LY.length&&!LW.length)h+=noneH();
+      var lyr=norm(q).split(' ').length>=4&&!A.length&&!S.some(function(o){return o.s>=70});
+      if(lyr){
+        ensureLyw(q,S);
+        AB=AB.filter(function(o){return o.s>=70});window.x48A=AB.map(function(o){return o.al});
+        if(LYW[q]&&LYW[q].length){lists.x48lw=LYW[q].slice(0,5);S=lyricFirst(lists.x48lw,S)}
+      }
+      var top=lyr&&S.length?{type:'sg',s:S[0].s,o:S[0]}:pickTop(S,A,AB,PL);
+      A=withSingers(A,S);
+      if(!top&&!S.length&&!A.length&&!AB.length&&!PL.length&&!LY.length)h+=noneH();
       else{
         var sh=S.length?'<div class="x48tl">'+secH('Lagu',S.length>4?'sg':'')+S.slice(0,4).map(songRow).join('')+'</div>':'';
         h+=top?'<div class="x48top"><div class="x48tc">'+secH('Hasil teratas')+topH(top,AB)+'</div>'+sh+'</div>':sh;
@@ -386,7 +438,6 @@
         if(A.length)h+=secH('Artis',A.length>3?'ar':'')+A.slice(0,3).map(artistRow).join('');
         if(AB.length)h+=secH('Album',AB.length>3?'al':'')+AB.slice(0,3).map(albumRow).join('');
         if(PL.length)h+=secH('Playlist',PL.length>3?'pl':'')+PL.slice(0,3).map(plRow).join('');
-        if(LW.length){lists.x48lw=LW;h+=secH('Mungkin lagu ini (tebakan dari lirik)')+LW.map(function(t,i){return row('x48lw',t,i)}).join('')}
         h+=relatedH(q);
       }
     }

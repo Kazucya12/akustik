@@ -189,7 +189,9 @@ window.plCv=i=>{
       }
       const live=t.yt?vcur:cur;
       if(live&&live.id!==t.id)return;      // lagu sudah diganti sebelum saran selesai dimuat
-      const rel=[...kwl,...ar,...hs].slice(0,20);
+      let rel=[...kwl,...ar,...hs];
+      if(window.x74&&window.x74.on()){try{rel=await window.x74.filter(t,rel)}catch(e){}if((t.yt?vcur:cur).id!==t.id)return}   /* v4.79: bahasa yang sama */
+      rel=rel.slice(0,20);
       if(!rel.length){toast('Belum ada lagu terkait. Buka Antrean lalu ketuk ✨ Mirip lagu ini');return}
       q=[t,...rel];qi=0;vq=[t,...rel];vi=0;
       try{rp()}catch(e){}

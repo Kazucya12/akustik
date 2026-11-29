@@ -46,7 +46,7 @@
       if(!x||!(x.syncedLyrics||x.plainLyrics))return;
       var ts=sim(g.t,x.trackName||x.name||'');if(ts<.6)return;
       var s=ts*2+(g.a?sim(g.a,x.artistName||''):.5);
-      if(d&&x.duration){var df=Math.abs(x.duration-d);s+=df<=3?1:df<=8?.4:df>25?-1:0}
+      if(d&&x.duration){var df=Math.abs(x.duration-d);if(df>12)return;s+=df<=3?1:df<=8?.4:0}
       if(x.syncedLyrics)s+=.3;
       if(s>bs){bs=s;best=x}
     });
@@ -123,7 +123,7 @@
   window.lyAuto=async function(){
     var t=cur;
     if(!t||busy[t.id])return;
-    if(!t.loc||!t.blob){await info('Lirik dari audio hanya untuk lagu yang kamu unggah dari perangkat. Audio lagu YouTube tidak bisa diambil oleh browser.');return}
+    if(!t.loc||!t.blob){await info('Lirik dari audio hanya untuk lagu yang kamu unggah dari perangkat. Audio lagu dari video tidak bisa diambil oleh browser.');return}
     if(t.blob.size>24*1048576){await info('File lagu lebih dari 24 MB, melebihi batas layanan transkripsi.');return}
     var key=String(cfg.groqKey||'').trim();
     if(!key){

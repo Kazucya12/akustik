@@ -147,7 +147,7 @@
     var t=cur;if(!t)return;
     coverFor(t);
     var ti=t.title||'Tanpa judul';
-    el.t.textContent=ti;el.a.textContent=who(t).a||t.artist||(t.radio?'Radio':(t.yt?'YouTube':'Loopify'));
+    el.t.textContent=ti;el.a.textContent=who(t).a||t.artist||(t.radio?'Radio':'Loopify');
     isl.title=ti;lastTitle=ti;lyKey='';if(big)marquee();
   }
 

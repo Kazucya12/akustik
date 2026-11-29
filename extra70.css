@@ -1,0 +1,45 @@
+/* Loopify v4.70 - Tampilan musik/lirik/artis lebih mirip Spotify (pasangan extra70.js). Dimuat setelah extra69.css. */
+
+/* ---------- warna: tema Netral memakai abu-abu dan putih Spotify, bukan biru keunguan ---------- */
+html.nu{--tx:#fff;--mu:#b3b3b3}
+html.nu .orb{display:none}
+
+/* ---------- pemutar ---------- */
+/* tab Lagu / Video / Lirik: aktif memakai warna aksen tema, bukan oranye tetap */
+#pl .seg{background:rgba(255,255,255,.1);border-color:transparent}
+#pl .seg b.a{background:var(--p);color:#000}
+html[data-t="light"] #pl .seg b.a{color:#fff}
+/* tombol putar: lingkaran penuh (putih di tema gelap), tanpa cincin berdenyut */
+#pl .ctl .m{background:var(--tx)!important;color:var(--bg)!important;width:64px;height:64px;box-shadow:none!important}
+#pl .ctl .m:before,#pl .ctl .m:after{display:none!important}
+#pl .ctl .m svg{fill:currentColor}
+#pl .ctl button:not(.m){color:var(--tx);opacity:.9}
+/* judul dan artis: judul tebal, artis abu-abu */
+#pl .sp-tt .pt,#pl .pt{font-weight:800}
+#pl .pa{color:var(--mu)}
+
+/* ---------- lirik: satu baris alat yang rapi ---------- */
+#pl .x70tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:2px 0 10px}
+#pl .x70tb>div{display:contents}
+#pl .x70tb button{height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--tx);font-size:12px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+html[data-t="light"] #pl .x70tb button{border-color:rgba(0,0,0,.2)}
+#pl .x70tb .x69s[aria-pressed="true"]{background:var(--tx);color:var(--bg);border-color:transparent}
+#pl .x70tb .x67s button{width:30px;padding:0;font-size:16px}
+#pl .x70tb .x67s span{font-size:0;color:var(--tx)}
+#pl .x70tb .x67s b{font-size:12px;min-width:38px;display:inline-block;text-align:center}
+#pl .x70tb .x69m{flex-basis:100%;text-align:center;font-size:11px;color:var(--mu)}
+#pl .lyr[data-ly] p.on{color:var(--tx)}
+
+/* ---------- halaman artis ---------- */
+.a70h{position:relative;text-align:left!important;margin:-4px -18px 10px!important;padding:56px 18px 14px;background:linear-gradient(to bottom,color-mix(in srgb,var(--p) 38%,#000) 0,var(--bg) 100%)}
+.a70h img{width:132px!important;height:132px!important;border-radius:50%!important;box-shadow:0 8px 28px rgba(0,0,0,.45);display:block;margin:0 0 14px!important}
+.a70h h2{font-size:34px!important;line-height:1.1;font-weight:800;margin:0 0 6px!important;color:#fff}
+.a70h small{display:block;color:rgba(255,255,255,.75)!important;font-size:13px}
+.a70h .x16fb{margin:12px 0 0!important;height:32px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.55);background:transparent!important;color:#fff!important;font-weight:700;font-size:13px}
+.a70h .x16fb.on,.a70h .x16fb[aria-pressed="true"]{border-color:var(--p);color:var(--p)!important}
+.a70p{display:grid!important;place-items:center;width:56px;height:56px;padding:0!important;margin:0 0 6px 2px!important;border-radius:50%!important;background:var(--p)!important;color:#000!important;font-size:0!important;line-height:0}
+.a70p svg{width:26px;height:26px;fill:currentColor}
+.a70c{counter-reset:a70n}
+.a70c h3{counter-reset:a70n}
+.a70c .rw{counter-increment:a70n}
+.a70c .rw:before{content:counter(a70n);flex:none;width:18px;text-align:center;color:var(--mu);font-size:14px;font-weight:600}

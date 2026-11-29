@@ -194,7 +194,8 @@
   /* ---------- Data hasil ---------- */
   function mergeSongs(q){
     var seen={},out=[];
-    [['sl',lists.sl],['sr',lists.sr],['sv',lists.sv]].forEach(function(p){
+    var hasJio=(lists.sr||[]).some(function(t){return t&&t.jio});   /* JioSaavn jalur utama; hasil YouTube hanya cadangan bila JioSaavn kosong */
+    [['sl',lists.sl],['sr',lists.sr],['sv',hasJio?[]:lists.sv]].forEach(function(p){
       (p[1]||[]).forEach(function(t,i){
         if(!t)return;var k=norm(t.title)+'|'+norm(t.artist);if(seen[k])return;seen[k]=1;
         var s=Math.max(score(q,t.title),score(q,(t.artist||'')+' '+t.title)*.97,score(q,t.title+' '+(t.artist||''))*.97,score(q,t.artist)*.6);

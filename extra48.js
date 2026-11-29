@@ -269,7 +269,10 @@
   function chipsH(){return'<div class="chips" id="x48f">'+CHIPS.map(function(c){return'<span class="chip '+(ST.f==c[0]?'a':'')+'" data-x48c="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>'}
   function songRow(o){
     var h=row(o.src,o.t,o.i);
-    return o.src=='sl'?h.replace('</small>',' · Di Library</small>'):h;
+    /* label sumber JioSaavn/YouTube hanya tampil untuk pemilik: jalankan localStorage.setItem('dbgsrc','1') di konsol browser, matikan dengan removeItem('dbgsrc') */
+    var dbg=0;try{dbg=localStorage.getItem('dbgsrc')=='1'}catch(e){}
+    var tg=o.src=='sl'?'Di Library':(dbg?(o.t&&o.t.jio?'JioSaavn':(o.src=='sv'?'YouTube':'')):'');
+    return tg?h.replace('</small>',' · '+tg+'</small>'):h;
   }
   function artistRow(o){
     var a=o.a;

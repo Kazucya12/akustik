@@ -110,7 +110,7 @@ ${a.length?`<div class="sec"><h3>Favorit</h3><a onclick="lt='fav';go('library')"
 /* ===== Bagian di bawah ini dibangun ulang karena app.js sebelumnya terpotong ===== */
 /* ----- Status global yang dipakai bagian lain ----- */
 stt.pl=stt.pl||{};stt.ar=stt.ar||{};
-let lastCt=0,fq=0,ab={a:null,b:null},lyI=-1,ly2={},lyTry={},lyS={},slEnd=0,sltm=0,rate=cfg.rate||1,vbg=0,fv=1,rbP=0,sess=0,svN=0,msT=0,pre=null;
+let lastCt=0,fq=0,ab={a:null,b:null},lyI=-1,ly2={},lyTry={},lyS={},lyNet={},slEnd=0,sltm=0,rate=cfg.rate||1,vbg=0,fv=1,rbP=0,sess=0,svN=0,msT=0,pre=null;
 let trRes=null,trBusy=null,tg=cfg.tg||'',recBusy='',recC={};
 let vids=ls.get('vids',[]),yp=null,vq=[],vi=-1,vcur=null,vef=0;
 let lsq='',lso=ls.get('lso','new'),dip=null,wl=null;
@@ -179,15 +179,15 @@ function parseLrc(s){const o=[];String(s).split(/\r?\n/).forEach(l=>{const ts=[.
 function alOf(t){const L=lyc[t.id];if(!L||!isLrc(L))return null;const c=ly2[t.id];if(c&&c.src===L)return c.a;const a=parseLrc(L);ly2[t.id]={src:L,a};return a}
 async function fetchLy(t){if(lyTry[t.id])return;lyTry[t.id]=1;if(t.radio){lyS[t.id]='none';return}lyS[t.id]='load';
 const cl=s=>String(s||'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s+/g,' ').trim(),yy=t.yt?(()=>{const z=String(t.title||'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\b(official|lyric|lyrics|lirik|video|music|audio|mv|hd|hq|klip)\b/ig,' ').replace(/\s+/g,' ').trim(),m=z.split(/\s[-\u2013\u2014|]\s/);return m.length>1?{a:m[0].trim(),t:m.slice(1).join(' ').trim()}:{a:cl(t.artist),t:z}})():null,ar=yy?yy.a:(/^(Lagu Saya|Link kustom|Tidak diketahui|Radio|YouTube)$/i.test(t.artist)?'':cl(t.artist));let j=null;
-try{if(ar){const p={artist_name:ar,track_name:yy?yy.t:cl(t.title)};if(cur&&cur.id==t.id&&isFinite(act.duration))p.duration=Math.round(act.duration);const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams(p));if(r.ok)j=await r.json()}
-if(!j||!(j.syncedLyrics||j.plainLyrics)){const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent((ar+' '+(yy?yy.t:cl(t.title))).trim()));if(r.ok){const a=await r.json();j=lyPick(a,yy?yy.t:cl(t.title),ar,(cur&&cur.id==t.id&&isFinite(act.duration))?act.duration:0)}}}catch(e){}
+try{if(ar){const p={artist_name:ar,track_name:yy?yy.t:cl(t.title)};if(cur&&cur.id==t.id&&isFinite(act.duration))p.duration=Math.round(act.duration);const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams(p));if(r.ok)j=await r.json();else if(r.status>=500||r.status==429)lyNet[t.id]=1}
+if(!j||!(j.syncedLyrics||j.plainLyrics)){const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent((ar+' '+(yy?yy.t:cl(t.title))).trim()));if(r.ok){const a=await r.json();j=lyPick(a,yy?yy.t:cl(t.title),ar,(cur&&cur.id==t.id&&isFinite(act.duration))?act.duration:0)}else if(r.status>=500||r.status==429)lyNet[t.id]=1}}catch(e){lyNet[t.id]=1}
 const txt=j&&(j.syncedLyrics||j.plainLyrics);
 if(txt){lyc[t.id]=txt;const k=Object.keys(lyc);if(k.length>150)k.slice(0,k.length-150).forEach(x=>delete lyc[x]);ls.set('ly',lyc);lyS[t.id]='ok'}else lyS[t.id]='none';
 if(cur&&cur.id==t.id&&(pm||krOn()))rp()}
 function lyHtml(t,L){const a=alOf(t);
 if(a&&a.length)return`<div class="lyr" data-ly="1">${a.map((x,i)=>`<p data-i="${i}" onclick="lyGo(${i})">${esc(x.s||'♪')}</p>`).join('')}</div>`;
 if(L&&L.trim()&&!isLrc(L))return`<div class="lyr">${L.split(/\r?\n/).map(l=>`<p>${l.trim()?esc(l):'&nbsp;'}</p>`).join('')}</div>`;
-return`<div class="lyr"><p style="color:var(--mu);font-size:14px;line-height:1.7">${lyS[t.id]=='load'?'Mencari lirik…':'Lirik belum tersedia.<br><u onclick="addLy()" style="cursor:pointer">Tempel lirik sendiri</u>'}</p></div>`}
+return`<div class="lyr"><p style="color:var(--mu);font-size:14px;line-height:1.7">${lyS[t.id]=='load'?'Mencari lirik…':lyNet[t.id]?'Lirik gagal dimuat. Periksa koneksi.':'Lirik belum tersedia.<br><u onclick="addLy()" style="cursor:pointer">Tempel lirik sendiri</u>'}</p></div>`}
 function lyGo(i){const al=cur&&alOf(cur);if(al&&al[i])act.currentTime=al[i].t}
 /* v4.72: pilih lirik lrclib yang benar (judul, artis, durasi mirip); dulu hasil pertama yang punya lirik langsung dipakai */
 function lyNm(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}

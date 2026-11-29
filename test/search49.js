@@ -97,6 +97,7 @@ const dom = new JSDOM(html, {
   w.eval("go('explore')"); await wait(250);
   const type = async (q, ms) => { const i = d.getElementById('qi'); i.value = q; i.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(ms || 1400); };
   const X = () => d.getElementById('x48').innerHTML;
+  const enter = () => d.getElementById('qi').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
   /* 1. Library instan */
   w.eval("songs.push({id:'loc1',title:'Matahari Pagi',artist:'Band Lokal',loc:1,blob:new Blob(['abc']),added:1,h:10})");
@@ -132,7 +133,7 @@ const dom = new JSDOM(html, {
   w.eval("csp0()");
 
   /* 4. Riwayat berisi artis */
-  await type('taylor swift', 1700);
+  await type('taylor swift', 900); enter(); await wait(900);
   d.querySelector('#x48f [data-x48c="all"]').click(); await wait(150);
   d.querySelector('#x48 .rw[data-x48r^="ar"]').click(); await wait(300);
   w.eval("csp0()");
@@ -147,7 +148,7 @@ const dom = new JSDOM(html, {
   await type('selamat pagi dunia yang', 1700);
   ok(/Cocok di lirik/.test(X()) && /Matahari Pagi/.test(X()) && /Selamat pagi dunia/.test(X()), 'lirik tersimpan dicari: baris cocok ditampilkan');
   await type('aku jatuh cinta padamu sayang', 2200);
-  ok(calls.music.some((x) => x === 'aku jatuh cinta padamu sayang lirik') && /tebakan dari lirik/.test(X()) && /Jatuh Cinta Padamu/.test(X()), 'potongan lirik panjang -> tebakan dari YouTube');
+  ok(calls.music.some((x) => x === 'aku jatuh cinta padamu sayang lirik') && /Dari lirik \(perkiraan\)/.test(X()) && /Jatuh Cinta Padamu/.test(X()), 'potongan lirik panjang -> tebakan dari YouTube');
 
   /* 6. Menu ⋯ */
   await type('taylor swift', 1500);

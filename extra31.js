@@ -28,6 +28,7 @@
 
   /* ---------- 2. Lirik cadangan ---------- */
   var JT = {};
+  window.x31Reset = function (id) { delete JT[id]; };
   var _fl = fetchLy;
   fetchLy = async function (t) {
     try { await _fl(t); } catch (e) {}
@@ -52,6 +53,7 @@
       if (title || t.jid) {
         var r = await fetch(url);
         if (r.ok) { var j = await r.json(); txt = String((j && j.lyrics) || '').trim(); }
+        else if (r.status === 429 || (r.status >= 500 && r.status !== 501)) lyNet[t.id] = 1;
       }
       if (txt) {
         lyc[t.id] = txt;
@@ -62,7 +64,7 @@
       } else lyS[t.id] = 'none';
       if (cur && cur.id == t.id && typeof rp === 'function' && ((typeof pm !== 'undefined' && pm) || (typeof krOn === 'function' && krOn()))) rp();
     } catch (e) {
-      try { if (lyS[t.id] === 'load') lyS[t.id] = 'none'; } catch (_) {}
+      try { lyNet[t.id] = 1; if (lyS[t.id] === 'load') lyS[t.id] = 'none'; } catch (_) {}
     }
   };
 

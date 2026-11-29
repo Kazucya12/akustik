@@ -258,6 +258,7 @@ async function deezerSearch(q, res) {
         id: String(x.id), title, artist: clip(x.artist.name, 100),
         album: clip(x.album && x.album.title, 120), img: httpsOnly(x.album && (x.album.cover_medium || x.album.cover)),
         d: x.duration > 0 ? x.duration : 0,
+        r: x.rank > 0 ? x.rank : 0,           // popularitas versi Deezer
       });
       if (out.length >= 25) break;
     }

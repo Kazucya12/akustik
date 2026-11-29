@@ -21,7 +21,9 @@
   var ORD=[['','Relevan'],['viewCount','Terpopuler'],['date','Terbaru']];
   var EMO={'Pop':'🎤','Rock':'🎸','Indie':'🌿','EDM':'🎛️','Jazz':'🎷','Hip-Hop':'🧢','Dangdut':'🪘','Santai':'🛋️','Galau':'🌧️','Semangat':'🔥','Gym':'🏋️','Tidur':'🌙','Akustik':'🪕','Lo-Fi':'☕','K-Pop':'💜','Anime':'🌸'};
   var CLOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  var tmR=0,ft=0;
+  var tmR=0,ft=0,typed=0,PLAYS={},PM={};
+  /* v4.75: lepas "tahan" (Enter, ketuk riwayat/saran, filter Artis/Album) -> artis YouTube baru dicari */
+  function release(){if(!window.x73Hold)return;window.x73Hold='';setTimeout(function(){if(window.x73Art)window.x73Art();sched()},0)}
 
   function sched(){clearTimeout(tmR);tmR=setTimeout(render,60)}
 
@@ -201,7 +203,10 @@
   }
   function artBoost(T,name){var sec=T.ar[cleanName(firstSinger(name))]||0;return sec<60?0:Math.min(10,2+sec/360)}
   function myBoost(T,t){return Math.min(15,(T.sg[norm(t.title)+'|'+cleanName(firstSinger(t.artist))]||0)*3)+artBoost(T,t.artist)}
-  function popOf(t){return Math.max(0,Math.min(1,(+t.pop||0)/1e6))}
+  function popOf(t){
+    var d=(+t.pop||0)/1e6,j=t.jid&&PM[t.jid]?Math.log(1+PM[t.jid])/Math.LN10/8:0;
+    return Math.max(0,Math.min(1,Math.max(d,j)));
+  }
   /* 2 = judul persis; 1 = persis setelah keterangan dalam kurung dibuang; 0 = bukan */
   function exactTier(q,t){
     var nq=norm(q),a=norm(firstSinger(t.artist));
@@ -209,9 +214,33 @@
     if(same(norm(t.title)))return 2;
     return same(norm(String(t.title||'').replace(/[\(\[][^\)\]]*[\)\]]/g,' ')))?1:0;
   }
+  /* ---------- v4.75: pencarian video YouTube hanya kalau JioSaavn/Deezer tidak punya yang cocok ---------- */
+  var NEEDYT=/\b(full album|album penuh|remix|cover|live|karaoke|akustik|acoustic|lirik|lyrics|dj|mix|nonstop|kompilasi)\b/i;
+  function hasMatch(q,list){
+    var qw=norm(q).split(' ').filter(Boolean);
+    return!!qw.length&&(list||[]).some(function(t){
+      if(!t)return false;var w=norm((t.title||'')+' '+(t.artist||'')).split(' ');
+      return qw.every(function(x){return w.some(function(y){return y.indexOf(x)===0})});
+    });
+  }
+  window.x73V=function(s,o,op){
+    var src='';try{src=cfg.src}catch(e){}
+    if(o||src==='radio'||NEEDYT.test(s))return ytSearch(s,o,2);
+    return Promise.resolve(op).catch(function(){return[]}).then(function(a){return hasMatch(s,a)?[]:ytSearch(s,o,2)});
+  };
+
+  /* ---------- 4: jumlah putar JioSaavn diambil menyusul (tidak memperlambat hasil) ---------- */
+  function ensurePlays(q){
+    if(PLAYS[q]||window.x73Hold===q||!(lists.sr||[]).some(function(t){return t&&t.jid}))return;
+    PLAYS[q]=1;
+    fetch('/api/jiosaavn?action=plays&q='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():{}}).then(function(m){
+      var n=0;for(var k in m){if(+m[k]>0){PM[k]=+m[k];n++}}if(n)sched();
+    }).catch(function(){});
+  }
+
   function mergeSongs(q){
     var seen={},out=[],T=taste(),rel=ordNow()=='';
-    var hasJio=(lists.sr||[]).some(function(t){return t&&t.jio});   /* JioSaavn jalur utama; hasil YouTube hanya cadangan bila JioSaavn kosong */
+    var hasJio=(lists.sr||[]).some(function(t){return t&&t.jio})&&hasMatch(q,lists.sr);   /* JioSaavn jalur utama; hasil YouTube hanya cadangan bila JioSaavn kosong */
     [['sl',lists.sl],['sr',lists.sr],['sv',hasJio?[]:lists.sv]].forEach(function(p){
       (p[1]||[]).forEach(function(t,i){
         if(!t)return;var k=norm(t.title)+'|'+norm(t.artist);if(seen[k])return;seen[k]=1;
@@ -422,7 +451,7 @@
       if(L.length&&(ST.f=='all'||ST.f=='sg'))h+=secH('Di Library')+L.slice(0,ST.f=='sg'?8:5).map(function(t,i){return songRow({src:'sl',t:t,i:i})}).join('');
       return h+sk;
     }
-    ensureSg(q);needAl();ensureIt(q);
+    ensureSg(q);needAl();ensureIt(q);ensurePlays(q);
     var S=mergeSongs(q),A=artistsFor(q,ST.f=='ar').filter(function(o){return isRealArtist(q,o.a,S)}),AB=albumsFor(q),PL=playlistsFor(q),f=ST.f,LY=lyricHits(q);
     window.x48A=AB.map(function(o){return o.al});window.x48L=LY;
     h+=fixH(q);
@@ -516,6 +545,7 @@
   function pushHist(q){try{var h=ls.get('sh',[])||[];h=[q].concat(h.filter(function(x){return String(x).toLowerCase()!=q.toLowerCase()})).slice(0,10);ls.set('sh',h)}catch(e){}}
   if(typeof _ds=='function')window.doSearch=function(s){
     var q=String(s==null?'':s).trim(),sig;
+    if(!typed)release();
     if(!q){
       clearTimeout(ft);pend=null;pendSig='';lastSig='';ST.sig='';
       ST.q='';ST.done=false;ST.auto=null;lists.sl=[];lists.sr=[];lists.sv=[];
@@ -561,7 +591,7 @@
 
   /* ---------- Interaksi ---------- */
   /* tekan Enter = cari sekarang (ditangani extra.js); batalkan pencarian tertunda supaya tidak dobel */
-  document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id=='qi'&&e.key=='Enter')clearTimeout(ft)},true);
+  document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id=='qi'&&e.key=='Enter'){clearTimeout(ft);release()}},true);
   document.addEventListener('input',function(e){
     var t=e.target;if(!t||t.id!='qi')return;
     syncX();
@@ -574,7 +604,8 @@
     ft=setTimeout(function(){
       var i=Q('#qi');if(!i||i.value.trim()!==q)return;
       try{if(window.x24H)window.x24H()}catch(e){}
-      window.doSearch(q);
+      window.x73Hold=q;typed=1;
+      try{window.doSearch(q)}finally{typed=0}
     },600);
   },true);
 
@@ -610,11 +641,13 @@
     }
     if(t.hasAttribute('data-x48c')){
       a=t.getAttribute('data-x48c');
+      if(a=='ar'||a=='al')release();
       ST.f=a;render();if(v)v.scrollTop=0;return;
     }
     if(t.hasAttribute('data-x48f')){
       a=t.getAttribute('data-x48f');
       if(a=='clr'){ls.set('sh',[]);ls.set('x49re',[]);render();return}
+      if(a=='ar'||a=='al')release();
       ST.f=a;render();if(v)v.scrollTop=0;return;
     }
     if(t.hasAttribute('data-x48x')){

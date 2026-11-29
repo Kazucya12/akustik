@@ -192,22 +192,40 @@
   function openAl(al){if(!al)return;if(al.src=='it')itAlbum(al);else if(typeof window.x26Alb=='function')window.x26Alb(al)}
 
   /* ---------- Data hasil ---------- */
+  /* ---------- v4.74: urutan ala Spotify: judul persis > sering diputar > populer ---------- */
+  function taste(){
+    var sg={},ar={};
+    try{var pl=stt.pl||{};Object.keys(pl).forEach(function(k){var e=pl[k];if(e&&e.t&&e.n){var key=norm(e.t)+'|'+cleanName(firstSinger(e.a));sg[key]=(sg[key]||0)+(+e.n||0)}})}catch(e){}
+    try{var m=stt.ar||{};Object.keys(m).forEach(function(k){if(NOSINGER.test(k))return;var n=cleanName(firstSinger(k));if(n)ar[n]=(ar[n]||0)+(+m[k]||0)})}catch(e){}
+    return{sg:sg,ar:ar};
+  }
+  function artBoost(T,name){var sec=T.ar[cleanName(firstSinger(name))]||0;return sec<60?0:Math.min(10,2+sec/360)}
+  function myBoost(T,t){return Math.min(15,(T.sg[norm(t.title)+'|'+cleanName(firstSinger(t.artist))]||0)*3)+artBoost(T,t.artist)}
+  function popOf(t){return Math.max(0,Math.min(1,(+t.pop||0)/1e6))}
+  /* 2 = judul persis; 1 = persis setelah keterangan dalam kurung dibuang; 0 = bukan */
+  function exactTier(q,t){
+    var nq=norm(q),a=norm(firstSinger(t.artist));
+    function same(x){return!!x&&(x===nq||(!!a&&(x+' '+a===nq||a+' '+x===nq)))}
+    if(same(norm(t.title)))return 2;
+    return same(norm(String(t.title||'').replace(/[\(\[][^\)\]]*[\)\]]/g,' ')))?1:0;
+  }
   function mergeSongs(q){
-    var seen={},out=[];
+    var seen={},out=[],T=taste(),rel=ordNow()=='';
     var hasJio=(lists.sr||[]).some(function(t){return t&&t.jio});   /* JioSaavn jalur utama; hasil YouTube hanya cadangan bila JioSaavn kosong */
     [['sl',lists.sl],['sr',lists.sr],['sv',hasJio?[]:lists.sv]].forEach(function(p){
       (p[1]||[]).forEach(function(t,i){
         if(!t)return;var k=norm(t.title)+'|'+norm(t.artist);if(seen[k])return;seen[k]=1;
         var s=Math.max(score(q,t.title),score(q,(t.artist||'')+' '+t.title)*.97,score(q,t.title+' '+(t.artist||''))*.97,score(q,t.artist)*.6);
-        out.push({t:t,s:s,src:p[0],i:i,r:(p[0]=='sl'?8:0)+Math.max(0,30-i*.8)+s*.7});
+        var lib=p[0]=='sl'?8:0,pos=Math.max(0,30-i*.8),x=rel?exactTier(q,t):0,me=rel?myBoost(T,t):0,pop=rel?popOf(t):0;
+        out.push({t:t,s:s,src:p[0],i:i,x:x,r:x?lib+pos*.5+me*1.5+pop*30:lib+pos+s*.7+me+pop*8});
       });
     });
-    out.sort(function(a,b){return b.r-a.r});
+    out.sort(function(a,b){return(b.x-a.x)||(b.r-a.r)});
     return out;
   }
   function artistsFor(q,all){
-    var A=window.x16A||[],out=[];
-    A.forEach(function(a,i){if(a&&a.name&&!a.der){var s=score(q,a.name);if(s>=(all?25:40))out.push({a:a,i:i,s:s+(a.v?4:0)+(a.src?2:0)})}});
+    var A=window.x16A||[],out=[],T=taste();
+    A.forEach(function(a,i){if(a&&a.name&&!a.der){var s=score(q,a.name);if(s>=(all?25:40))out.push({a:a,i:i,s:s+(a.v?4:0)+(a.src?2:0)+artBoost(T,a.name)*.6})}});
     out.sort(function(x,y){return y.s-x.s});
     return out;
   }
@@ -314,11 +332,13 @@
   /* ---------- HTML ---------- */
   function secH(t,more){return'<div class="sec"><h3>'+t+'</h3>'+(more?'<a data-x48f="'+more+'">Lihat semua</a>':'')+'</div>'}
   function chipsH(){return'<div class="chips" id="x48f">'+CHIPS.map(function(c){return'<span class="chip '+(ST.f==c[0]?'a':'')+'" data-x48c="'+c[0]+'">'+c[1]+'</span>'}).join('')+'</div>'}
+  var LYTAG='Dari lirik (perkiraan)';
   function songRow(o){
     var h=row(o.src,o.t,o.i);
     /* label sumber JioSaavn/YouTube hanya tampil untuk pemilik: jalankan localStorage.setItem('dbgsrc','1') di konsol browser, matikan dengan removeItem('dbgsrc') */
     var dbg=0;try{dbg=localStorage.getItem('dbgsrc')=='1'}catch(e){}
     var tg=o.src=='sl'?'Di Library':(dbg?(o.t&&o.t.jio?'JioSaavn':(o.src=='sv'?'YouTube':'')):'');
+    if(o.src=='x48lw')tg=LYTAG;
     return tg?h.replace('</small>',' · '+tg+'</small>'):h;
   }
   function artistRow(o){
@@ -336,7 +356,7 @@
   function topH(c,AB){
     var o=c.o,img,r='',name,sub,on,btn='▶',rec='';
     if(c.type=='ar'){img=av(o.a);r=' r';name=o.a.name;sub='<i>Artis</i>'+(o.a.subs?' · '+fmtN(o.a.subs)+(o.a.src=='au'?' pengikut':' subscriber'):'');on='x16AG('+o.i+')';btn='›';rec='ar|'+o.i}
-    else if(c.type=='sg'){img=E(cov(o.t));name=o.t.title;sub='<i>Lagu</i> · '+E(o.t.artist||'');on='P(\''+o.src+'\','+o.i+')';rec='sg|'+o.src+'|'+o.i}
+    else if(c.type=='sg'){img=E(cov(o.t));name=o.t.title;sub='<i>Lagu</i> · '+E(o.t.artist||'')+(o.src=='x48lw'?' · '+LYTAG:'');on='P(\''+o.src+'\','+o.i+')';rec='sg|'+o.src+'|'+o.i}
     else if(c.type=='al'){img=av(o.al);name=o.al.name;sub='<i>Album</i> · '+E(o.al.artist||'');on='x48Al('+Math.max(0,AB.indexOf(o))+')';btn='›';rec='al|'+Math.max(0,AB.indexOf(o))}
     else{img=E(cov(o.p.img?{img:o.p.img}:((o.p.tr||[]).map(rs).filter(Boolean)[0]||{h:hh(o.p.n)})));name=o.p.n;sub='<i>Playlist</i> · '+((o.p.tr||[]).length)+' lagu';on='openPl('+o.i+')';rec='pl|'+o.i}
     return'<div class="x48t" data-x48r="'+rec+'" onclick="'+on+'"><img class="'+(r?'r':'')+'" src="'+img+'" alt=""><b>'+E(name)+'</b><small>'+sub+'</small><span class="x48p'+(btn=='›'?' o':'')+'">'+btn+'</span></div>';

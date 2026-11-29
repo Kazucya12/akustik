@@ -66,8 +66,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(ms || 900);
   };
 
-  /* 1. pencarian normal */
-  await type('taylor swift', 1700);
+  /* 1. pencarian normal: artis YouTube baru dicari setelah Enter */
+  await type('taylor swift', 900);
+  ok(calls.artist.length === 0, 'selagi mengetik: channel artis belum dicari');
+  d.getElementById('qi').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await wait(900);
   const t1 = d.getElementById('x48').innerHTML;
   ok(d.querySelectorAll('#x48f .chip').length === 5, 'chip filter: Semua, Lagu, Artis, Album, Playlist');
   ok(/Hasil teratas/.test(t1) && d.querySelector('.x48t'), 'kartu Hasil teratas tampil');

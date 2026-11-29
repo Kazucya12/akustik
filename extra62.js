@@ -153,6 +153,7 @@
   function redraw(t){try{if(cur&&t&&cur.id==t.id&&(pm||krOn()))rp()}catch(e){}}
   function estimated(t){try{return!!(ls.get('ly50e',{})||{})[t.id]}catch(e){return false}}
 
+  window.x62Reset=function(id){delete FLAG[id];ls.set('ly62',FLAG)};
   window.ly62=async function(mode){
     var t=cur;
     if(!t||busy[t.id]||!eligible(t))return;

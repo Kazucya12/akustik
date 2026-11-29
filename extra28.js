@@ -79,7 +79,7 @@
       '<div class="sec"><h3>Kecepatan: <span id="x28v">'+fmtR(rate)+'</span></h3></div>'+
       '<input type="range" id="x28r" min="0.5" max="2" step="0.05" value="'+rate+'" style="width:100%;accent-color:var(--p2)" oninput="x28Rate(+this.value)">'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">'+pr.map(function(v){return '<button class="x28c'+(v===rate?' on':'')+'" data-v="'+v+'" onclick="x28Rate('+v+')">'+fmtR(v)+'</button>'}).join('')+'</div>'+
-      '<label class="rw" style="gap:12px;cursor:pointer"><input type="checkbox" '+(cfg.pitchLink?'checked ':'')+'onchange="x28Pitch(this.checked)" style="width:20px;height:20px;accent-color:var(--p2)"><div><b>Nada ikut berubah</b><small>Seperti slowed / nightcore. Hanya untuk lagu file dan radio, video YouTube tidak bisa.</small></div></label>'+
+      '<label class="rw" style="gap:12px;cursor:pointer"><input type="checkbox" '+(cfg.pitchLink?'checked ':'')+'onchange="x28Pitch(this.checked)" style="width:20px;height:20px;accent-color:var(--p2)"><div><b>Nada ikut berubah</b><small>Seperti slowed / nightcore. Hanya untuk lagu file dan radio, video tidak bisa.</small></div></label>'+
       '<button class="btn g" style="margin-top:14px" onclick="x28Rate(1)">Kembali ke 1x</button>');
   };
 })();

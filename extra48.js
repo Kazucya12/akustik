@@ -293,7 +293,7 @@
     var a=(window.x16A||[])[i];
     if(!a||!a.der||typeof window.x16Ch!='function')return _ag&&_ag(i);
     fetch('/api/artist?q='+encodeURIComponent(a.name)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(l){
-      var c=(Array.isArray(l)?l:[]).filter(function(x){return x&&x.id&&cleanName(x.name)===cleanName(a.name)})[0];
+      var c=window.x16Pick(l,a.name);
       if(c)window.x16Ch(c);else artistPg(a.name);
     });
   };

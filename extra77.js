@@ -5,7 +5,7 @@
   '#v.lb76 .rw{border-bottom:1px solid var(--b)}.g77b{display:block;margin:4px 0 8px auto}'+
   '#v.lb76.g77 .rw{display:inline-flex;vertical-align:top;flex-direction:column;align-items:stretch;width:calc(50% - 10px);margin:5px;border:0;position:relative;text-align:left}'+
   '#v.lb76.g77 .rw .cvw,#v.lb76.g77 .rw>img{width:100%!important;height:auto!important;aspect-ratio:1}#v.lb76.g77 .rw .cvw img{width:100%!important;height:100%!important}'+
-  '#v.lb76.g77 .rw>button,#v.lb76.g77 .rw>.ib{display:none}html[data-t=light] #mp b,html[data-t=light] #mp small,html[data-t=light] #mp .ib{color:var(--tx)}'+
+  '#v.lb76.g77 .rw>button,#v.lb76.g77 .rw>.ib{display:none}html[data-t=light] #app #mp b,html[data-t=light] #app #mp small,html[data-t=light] #app #mp .ib{color:var(--tx)!important}'+
   /* 2. dialog + notifikasi */
   '.ud .udc{width:min(280px,82vw);padding:18px 0 0;border-radius:16px;overflow:hidden;text-align:center;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}.ud .udi{display:none}.ud .udc h3,.ud .udc p{margin:0 16px 8px}'+
   '.ud .udb{display:flex;gap:0;margin-top:14px;border-top:1px solid var(--b)}.ud .udb button{flex:1;background:none!important;border:0;border-radius:0;box-shadow:none;padding:13px;margin:0;font-size:16px;color:#0a84ff!important}.ud .udb button+button{border-left:1px solid var(--b);font-weight:700}.ud .dg .udb .o{color:#ff453a!important}'+

@@ -18,10 +18,14 @@ function tidy(rawTitle, rawArtist) {
   t = t.replace(/\s*[|｜]\s*(official|lyric|video|audio|lirik|mv|visuali).*$/i, '');
   t = t.replace(/\s+[-–—]\s*(official|lyric|video|audio|lirik|visuali)[^-–—]*$/i, '').replace(/^\s*[\[\(【](mv|m\/v|official[^\]\)】]*)[\]\)】]\s*/i, '').replace(/\s+(m\/v|mv)$/i, '').replace(/\s+/g, ' ').trim();
   // "Artis - Judul" -> pisahkan; "Judul - Artis" (nama channel sama dengan bagian kanan) -> tukar
-  const m = t.match(/^(.{2,60}?)\s[-–—]\s(.{2,})$/);
+  const m = /-\s*Topic$/i.test(String(rawArtist || '')) ? null : t.match(/^(.{2,60}?)\s[-–—]\s(.{2,})$/);   // "- Topic" = channel resmi, nama artisnya sudah benar
   if (m) {
     const l = m[1].trim(), r = m[2].trim(), an = a.toLowerCase();
+    const key = (x) => String(x).toLowerCase().replace(/official|vevo|music|[^a-z0-9]+/g, '');
+    const same = (x) => { const p = key(x), c = key(an); return p.length > 2 && c.length > 2 && (c.includes(p) || p.includes(c)); };
     if (an && r.toLowerCase() === an) { a = r; t = l; }
+    else if (!same(l) && same(r)) { a = r.replace(/\s*[\(\[].*$/, ''); t = l; }          // "Judul - Artis"
+    else if (!same(l) && l.split(' ').length > 5) { t = String(t); }              // bagian kiri sepanjang kalimat = lirik, bukan nama artis
     else if (!/^(live|cover|remix|acoustic|akustik)\b/i.test(r)) { a = l; t = r; }
   }
   return { title: t || String(rawTitle || ''), artist: a || String(rawArtist || '') };

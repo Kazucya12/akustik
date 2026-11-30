@@ -61,7 +61,4 @@
   }
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',function(){dy=0;end()});
 
-  document.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('button,.sw,.chip')&&navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
-  },true);
 })();

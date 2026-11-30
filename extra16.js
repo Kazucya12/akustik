@@ -95,13 +95,20 @@
     });
   };
   var _ap=artistPg;
+  /* v4.85: dari channel bernama sama, ambil yang subscriber-nya terbanyak; channel lirik tidak dipakai */
+  window.x16Pick=function(list,n){
+    function k(s){return String(s||'').toLowerCase().replace(/\s*-\s*topic$/,'').replace(/\b(official|vevo|music|channel|resmi)\b|vevo$/g,'').replace(/[^\p{L}\p{N}]+/gu,'')}
+    var me=k(n);
+    return(Array.isArray(list)?list:[]).filter(function(x){return x&&x.id&&me&&k(x.name)===me&&!/lirik|lyric|karaoke/i.test(x.name)})
+      .sort(function(a,b){return(+b.subs||0)-(+a.subs||0)})[0];
+  };
   artistPg=function(n){
     n=String(n||'').trim();
     if(!n||GEN.test(n))return _ap(n);
     clp();sub(shd(E(n))+'<div class="em">Memuat artis…</div>');
     var old=function(){_ap(n);try{var h=Q('#sp h2');if(h&&!Q('#x16fb')){var b=document.createElement('button');b.id='x16fb';h.parentNode.appendChild(b);folBtn({name:n})}}catch(e){}};
     fetch('/api/artist?q='+encodeURIComponent(n)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){
-      var m=(Array.isArray(a)?a:[]).filter(function(x){return low(x.name)==low(n)})[0];
+      var m=window.x16Pick(a,n);
       if(m)x16Ch(m);else old();
     });
   };

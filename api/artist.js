@@ -302,6 +302,16 @@ module.exports = async (req, res) => {
   const u = new URL(req.url, 'http://x').searchParams;
   const ds = clip(u.get('dsearch'), 100);
   if (ds) { await deezerSearch(ds, res); return; }
+  const ph = clip(u.get('photo'), 100);
+  if (ph) {                                          // foto artis dari Deezer (nama harus sama persis)
+    try {
+      const j = await jget('https://api.deezer.com/search/artist?limit=5&q=' + encodeURIComponent(ph), {}, 4500);
+      const a = (j.data || []).find((x) => x && dzKey(x.name) === dzKey(ph) && !/\/artist\/\//.test(String(x.picture_medium)));
+      if (!j.error) res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=259200');
+      res.status(200).json({ img: (a && httpsOnly(a.picture_medium)) || '' });
+    } catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ img: '' }); }
+    return;
+  }
   const rd = clip(u.get('radio'), 100);
   if (rd) { await deezerRadio(rd, res); return; }
   const q = clip(u.get('q'), 100), id = clip(u.get('id'), 60), src = u.get('src') === 'yt' ? 'yt' : 'au';

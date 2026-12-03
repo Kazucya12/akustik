@@ -455,3 +455,16 @@ if(u.get('pl')){plLink(u.get('pl'));try{history.replaceState(null,'',location.pa
 obInit();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').then(reg=>{if(reg.waiting&&navigator.serviceWorker.controller)updShow(reg);const chk=()=>{try{reg.update().catch(()=>{})}catch(e){}};setInterval(chk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)updShow(reg)})})}).catch(()=>{})}}
 document.readyState=='loading'?document.addEventListener('DOMContentLoaded',boot):boot();
+
+/* Loopify 5.0 core bridge: exposes safe player controls to additive UI modules. */
+window.LoopifyCore={
+  state:function(){return {track:cur?{id:cur.id,title:cur.title,artist:cur.artist,img:cur.img||'',duration:act&&isFinite(act.duration)?act.duration:0,time:act?act.currentTime||0:0}:null,queue:q.map(t=>({id:t.id,title:t.title,artist:t.artist,img:t.img||''})),index:qi,paused:!cur||!act||act.paused,playing:!!cur&&!act.paused}},
+  toggle:function(){toggle()},next:function(){nxt(1)},previous:function(){nxt(-1)},seek:function(s){if(act&&isFinite(act.duration))act.currentTime=Math.max(0,Math.min(act.duration,+s||0))},
+  playQueue:function(i){if(q[i])play(q,i)},
+  reorderQueue:function(ids){const map=new Map(q.map(t=>[String(t.id),t]));const next=ids.map(id=>map.get(String(id))).filter(Boolean);if(next.length!==q.length)return false;const id=cur&&cur.id;q=next;qi=Math.max(0,q.findIndex(t=>t.id===id));return true},
+  removeQueue:function(i){if(i<0||i>=q.length)return false;const was=q[i].id=== (cur&&cur.id);q.splice(i,1);if(i<qi)qi--;else if(was&&q.length){qi=Math.min(i,q.length-1);play(q,qi)}else if(!q.length){qi=0}return true},
+  lyrics:function(){if(!cur)return {text:'',lines:[]};if(!lyc[cur.id])fetchLy(cur);const a=alOf(cur);return {text:lyc[cur.id]||'',lines:a||[],loading:lyS[cur.id]==='load'}},
+  openLyrics:function(){if(!cur)return;pm=1;rp();openP()},openFullLyrics:function(){if(!cur)return;openKr()},openQueue:function(){if(typeof goQ==='function')goQ()},retryLyrics:function(){if(cur){delete lyTry[cur.id];delete lyS[cur.id];fetchLy(cur)}},
+  analyser:function(){return an||null},audio:function(){return act||null},current:function(){return cur||null},
+  toast:function(s){toast(s)}
+};

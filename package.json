@@ -1,6 +1,6 @@
 {
   "name": "loopify",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "private": true,
   "description": "Loopify - pemutar musik dan video",
   "dependencies": {

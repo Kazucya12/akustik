@@ -6,7 +6,7 @@
   '#v.s75>.hd{-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}#v.s75>.hd .logo,#v.s75>.hd h1,#v.s75>.hd h2{transform:scale(.8)}'+
   '#app .nav{-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}'+
   /* 2. pemutar: sampul membulat, mengecil saat jeda, latar warna sampul */
-  '#pl{isolation:isolate}#pl:before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--a75) center/cover;filter:blur(55px) saturate(1.6);opacity:.38;pointer-events:none}'+
+  '#pl{isolation:isolate}#pl:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--a75) center/cover;filter:blur(55px) saturate(1.6);opacity:.38;pointer-events:none}'+
   '#pl .disc{border-radius:18px;animation:none;box-shadow:0 22px 50px rgba(0,0,0,.38);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}#pl .disc img{animation:none;transform:none}#pl.z75 .disc{transform:scale(.82)}'+
   /* 3. lirik */
   '#app .lyr,#kr .lyr{text-align:left;font-weight:800}#app .lyr p,#kr .lyr p{transform-origin:left center;transition:filter .35s,opacity .35s,transform .35s}'+

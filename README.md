@@ -152,3 +152,11 @@ Client Secret hanya digunakan oleh fungsi server `/api/musicapi`; jangan pernah 
 - **Toast hidup lagi** (`extra61.js`): `toast()` sebelumnya langsung `return`, jadi semua pesan umpan balik tidak pernah tampil. Sekarang tampil di atas bilah bawah, lama menyesuaikan panjang pesan (2,2-6 dtk), isi diperlakukan sebagai teks, dan terbaca pembaca layar.
 - **HP landscape** (`extra61.css`, tinggi <= 520px): menu bawah jadi rel kiri, mini player dan panel menyesuaikan, pemutar penuh jadi dua kolom (sampul kiri, kontrol kanan).
 - **Tablet:** layout sidebar (`web.css`, `extra44.js`) kini mulai 768px dan tinggi > 520px (sebelumnya 900px), jadi tablet potret memakai layout sidebar; HP landscape tidak lagi salah memakai layout PC.
+
+
+## v4.5.7 — Loopify Studio
+- Panel Studio baru sebagai pusat akses personalisasi, katalog fitur Premium, pemeriksaan perangkat, dan pintasan cadangan.
+- Tema Coral Luxury, Midnight Ice, dan AMOLED Black; ukuran teks Normal/Besar/Ekstra besar; mode sederhana, kurangi animasi, dan kontras tinggi.
+- Penambahan bersifat aditif dan tidak mengganti API, pencarian, antrean, atau mesin playback yang ada.
+- Katalog Premium tidak mengklaim pembayaran/berlangganan aktif; fitur yang memerlukan lisensi penyedia atau dukungan APK ditandai dengan keterbatasannya.
+- Sumber: `extra82.js` dan `extra82.css`; jalankan `node build.js` untuk memperbarui bundle.

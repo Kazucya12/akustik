@@ -1,3 +1,4 @@
+Animasi halus: pindah halaman tanpa kedip, splash lebih lama, panel Pengaturan dan dialog pembaruan lebih pelan
 Panel Visualizer/Lirik/Antrean (5.0) diperbaiki dan sumbernya dipulihkan; tombol Studio tidak lagi menutupi daftar
 Gambar lagu dan artis yang kosong atau rusak kini dicarikan dari beberapa sumber
 Nama artis dari YouTube dan pilihan channel saat Buka artis diperbaiki

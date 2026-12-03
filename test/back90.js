@@ -1,0 +1,42 @@
+/* Uji v90: tombol/gestur kembali menutup overlay, lalu mundur halaman, baru (di Beranda) dibiarkan keluar. */
+const { JSDOM, VirtualConsole } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const bundle = fs.readFileSync(path.join(root, 'loopify.js'), 'utf8').replace(/<\/script>/g, '<\\/script>');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="loopify.js"><\/script>/, '<script>' + bundle + '</script>');
+const errs = [];
+const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errs.push((e.detail && e.detail.message) || e.message));
+const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+  beforeParse(w) { w.matchMedia = () => ({ matches: false, addListener() {}, addEventListener() {} }); w.HTMLCanvasElement.prototype.getContext = () => null;
+    w.HTMLMediaElement.prototype.play = () => Promise.resolve(); w.HTMLMediaElement.prototype.pause = () => {}; w.fetch = () => Promise.reject(new Error('offline')); } });
+let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'GAGAL') + ' ' + m); if (!c) fail++; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  await sleep(600);
+  const w = dom.window, d = w.document, pg = () => w.eval('pg'), back = () => w.lpBack();
+  ok(errs.length === 0, 'tidak ada error saat memuat' + (errs.length ? ': ' + errs[0] : ''));
+  ok(typeof w.lpBack === 'function', 'window.lpBack tersedia (dipanggil oleh APK)');
+  ok(pg() === 'home' && back() === false, 'di Beranda: lpBack = false (APK boleh keluar/minimalkan)');
+  w.eval("go('explore')"); w.eval("go('library')");
+  ok(pg() === 'library', 'pindah ke Library');
+  ok(back() === true && pg() === 'explore', 'kembali 1: Library -> Cari');
+  ok(back() === true && pg() === 'home', 'kembali 2: Cari -> Beranda');
+  ok(back() === false, 'kembali 3: di Beranda -> false (keluar)');
+  w.eval("go('profile')");
+  ok(back() === true && pg() === 'home', 'halaman tunggal -> kembali ke Beranda');
+  w.eval("sub('<p>tes</p>')");
+  ok(d.getElementById('sp').classList.contains('on'), 'sub-halaman terbuka');
+  ok(back() === true && !d.getElementById('sp').classList.contains('on'), 'kembali menutup sub-halaman dulu');
+  w.eval("go('library')"); w.eval("sub('<p>tes</p>')");
+  ok(back() === true && pg() === 'library', 'setelah sub-halaman ditutup, tetap di Library');
+  ok(back() === true && pg() === 'home', 'lalu kembali ke Beranda');
+  w.eval("uiConfirm('Hapus?')");
+  await sleep(50);
+  ok(!!d.querySelector('.ud'), 'dialog terbuka');
+  ok(back() === true, 'kembali menutup dialog');
+  await sleep(350);
+  ok(!d.querySelector('.ud'), 'dialog hilang dari layar');
+  ok(errs.length === 0, 'tidak ada error selama pengujian' + (errs.length ? ': ' + errs[0] : ''));
+  console.log(fail ? '\n' + fail + ' pengujian gagal' : '\nSemua pengujian lolos');
+  process.exit(fail ? 1 : 0);
+})();

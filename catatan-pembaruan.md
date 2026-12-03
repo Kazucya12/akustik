@@ -1,3 +1,4 @@
+Panel Visualizer/Lirik/Antrean (5.0) diperbaiki dan sumbernya dipulihkan; tombol Studio tidak lagi menutupi daftar
 Gambar lagu dan artis yang kosong atau rusak kini dicarikan dari beberapa sumber
 Nama artis dari YouTube dan pilihan channel saat Buka artis diperbaiki
 Gambar lagu dan foto artis yang kosong terisi otomatis; Pengaturan dan Profil lebih rapi

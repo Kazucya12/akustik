@@ -12,7 +12,10 @@
       disc.insertAdjacentElement('afterend',v);
     }
     const hd=pl.querySelector('.hd');
-    if(hd&&!hd.querySelector('.lf-queue')){
+    const lqs=pl.querySelectorAll('.lf-queue');
+    lqs.forEach((x,i)=>{if(i>0)x.remove()});
+    if(lqs[0]){const nb=lqs[0].querySelector('b');if(nb)nb.textContent=(typeof q!=='undefined'&&Array.isArray(q)?q.length:0)}
+    if(hd&&!lqs.length){
       const b=document.createElement('button');b.className='lf-queue';b.type='button';b.innerHTML='☷ <span>Antrean</span> <b>'+((typeof q!=='undefined'&&Array.isArray(q)?q.length:0))+'</b>';
       b.addEventListener('click',()=>{if(typeof window.goQ==='function')window.goQ()});
       hd.insertAdjacentElement('afterend',b);

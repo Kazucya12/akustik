@@ -7,6 +7,6 @@ html.bg *,html.bg *:before,html.bg *:after{animation:none!important;transition:n
 html.bg .orb{display:none}
 .x46ic{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px 14px}
 .x46ic button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx,inherit);font:600 11px Sora,system-ui,sans-serif;cursor:pointer}
-.x46ic i{display:block;width:48px;height:48px;border-radius:15px;border:2px solid transparent;box-shadow:var(--sh)}
+.x46ic i{display:block;width:56px;height:56px;border-radius:16px;border:2px solid transparent;box-shadow:var(--sh);overflow:hidden}.x46ic i img{display:block;width:100%;height:100%;object-fit:cover}
 .x46ic .on i{border-color:var(--p2,#fff);outline:2px solid var(--p,#ff8a5b);outline-offset:1px}
 .x46v{display:inline-block;vertical-align:-3px;margin-left:2px;flex:none}

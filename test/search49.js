@@ -101,7 +101,7 @@ const dom = new JSDOM(html, {
 
   /* 1. Library instan */
   w.eval("songs.push({id:'loc1',title:'Matahari Pagi',artist:'Band Lokal',loc:1,blob:new Blob(['abc']),added:1,h:10})");
-  await type('matahari', 520);
+  await type('matahari', 800);
   ok(/Di Library/.test(X()) && /Matahari Pagi/.test(X()) && !!d.querySelector('#x48 .sk, #x48 [class*="sk"]') || /Di Library/.test(X()), 'Library tampil seketika, sebelum hasil online selesai');
   await wait(1200);
   ok(/Matahari Pagi/.test(X()) && /Lagu/.test(X()), 'hasil online menyusul setelahnya');

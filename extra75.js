@@ -12,8 +12,7 @@
   '#app .lyr,#kr .lyr{text-align:left;font-weight:800}#app .lyr p,#kr .lyr p{transform-origin:left center;transition:filter .35s,opacity .35s,transform .35s}'+
   '.lyr:has(p.on):not(.t75) p:not(.on){filter:blur(1.6px);opacity:.45}.lyr p.on{opacity:1}'+
   /* 4. panel bawah */
-  '#sp.ov{top:max(36px,env(safe-area-inset-top));border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3)}'+
-  '#sp.ov:before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:rgba(127,127,127,.5);margin:0 auto 8px}'+
+  '#sp.ov{top:0;border-radius:0;box-shadow:none}'+
   /* 5. pengaturan berkelompok + sakelar */
   '#app .ft{background:rgba(127,127,127,.12);margin-top:0;margin-bottom:0;padding-left:14px;padding-right:14px;border-radius:0;border-bottom:1px solid rgba(127,127,127,.16)}'+
   '#app :not(.ft)+.ft,#app .ft:first-child{border-top-left-radius:14px;border-top-right-radius:14px;margin-top:8px}'+

@@ -160,3 +160,14 @@ Client Secret hanya digunakan oleh fungsi server `/api/musicapi`; jangan pernah 
 - Penambahan bersifat aditif dan tidak mengganti API, pencarian, antrean, atau mesin playback yang ada.
 - Katalog Premium tidak mengklaim pembayaran/berlangganan aktif; fitur yang memerlukan lisensi penyedia atau dukungan APK ditandai dengan keterbatasannya.
 - Sumber: `extra82.js` dan `extra82.css`; jalankan `node build.js` untuk memperbarui bundle.
+
+
+## v5.0.1 — Player Experience
+- **Visualizer:** panel visual dengan bar animasi; memakai Web Audio analyser jika jalur audio perangkat mendukung, dan animasi ringan sebagai fallback.
+- **Lyrics Studio:** akses lirik dari sistem LRCLIB / lirik tersimpan, baris bertimestamp bisa diketuk untuk lompat ke waktu terkait, dan pintasan layar lirik penuh.
+- **Queue Manager:** lihat antrean aktif, putar lagu tertentu, pindahkan urutan, dan hapus item.
+- **Mini Player & gestures:** pintasan tools di pemutar, double-tap sampul untuk play/pause, dan gesture geser untuk lagu sebelumnya/berikutnya.
+- **Widgets:** preview mini player dan informasi kemampuan Media Session / PWA. Widget home-screen Android native tetap memerlukan modul APK native terpisah; fitur ini tidak mengklaim memasangnya.
+- **Loading screen:** animasi lebih ringan, transisi fade lebih lembut, dan waktu minimum dipersingkat agar aplikasi lebih cepat siap.
+- **Kompatibilitas:** API musik, pencarian, sumber JioSaavn/YouTube, penyimpanan playlist, dan playback lama tidak diganti.
+- File baru: `extra83.js`, `extra83.css`; jembatan kontrol player ditambahkan ke `app.js`. Jalankan `node build.js` setelah mengubah sumber.

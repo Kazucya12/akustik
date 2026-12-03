@@ -1,6 +1,6 @@
 {
   "name": "loopify",
-  "version": "4.5.6",
+  "version": "4.5.7",
   "private": true,
   "description": "Loopify - pemutar musik dan video",
   "dependencies": {
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "node build.js",
     "health": "node test/health.js",
-    "test": "node test/smoke.js && node test/search48.js && node test/search49.js && node test/native60.js && node test/ui61.js && node test/lyric62.js && node test/dz63.js"
+    "test": "node test/smoke.js && node test/search48.js && node test/search49.js && node test/native60.js && node test/ui61.js && node test/lyric62.js && node test/dz63.js && node test/studio82.js"
   },
   "devDependencies": {
     "terser": "^5.31.0",

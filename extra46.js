@@ -24,7 +24,7 @@
     var cur='asli';try{cur=N.getIcon()||'asli'}catch(e){}
     var d=document.createElement('div');d.setAttribute('data-x46i','1');
     d.innerHTML='<div class="sec"><h3>Ikon aplikasi</h3></div><div class="x46ic">'+IC.map(function(c){
-      return '<button type="button" class="'+(c[0]===cur?'on':'')+'" onclick="icoSet(\''+c[0]+'\')" aria-label="Ikon '+c[1]+'"><i style="background:linear-gradient(135deg,'+c[2]+','+c[3]+')"></i>'+c[1]+'</button>'}).join('')+'</div>';
+      return '<button type="button" class="'+(c[0]===cur?'on':'')+'" onclick="icoSet(\''+c[0]+'\')" aria-label="Ikon '+c[1]+'"><i style="background:linear-gradient(135deg,'+c[2]+','+c[3]+')"><img src="'+(c[0]==='asli'?'apk-icon.png':'icon-'+c[0]+'.png')+'" alt="" loading="lazy" onerror="this.remove()"></i>'+c[1]+'</button>'}).join('')+'</div>';
     return d;
   }
   var _s=window.setR;

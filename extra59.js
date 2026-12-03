@@ -130,15 +130,15 @@
       x.style.height=h0+'px';void x.offsetHeight;
       x.style.height=h1+'px';
       x.classList.remove('sw');
-      swapT=setTimeout(function(){var y=document.getElementById('x59w');if(y){y.style.height='';y.style.overflow=''}},360);
-    },150);
+      swapT=setTimeout(function(){var y=document.getElementById('x59w');if(y){y.style.height='';y.style.overflow=''}},540);
+    },260);
   }
   function close(){
     var m=$m();if(!m||closing)return;
     clearTimeout(swapT);clearTimeout(closeT);
     if(still()){if(m.parentNode)m.parentNode.removeChild(m);return}
     closing=1;m.classList.remove('in');m.classList.add('out');
-    closeT=setTimeout(function(){var x=$m();if(x&&x.parentNode)x.parentNode.removeChild(x);closing=0},300);
+    closeT=setTimeout(function(){var x=$m();if(x&&x.parentNode)x.parentNode.removeChild(x);closing=0},520);
   }
 
   /* ---------- keadaan dialog ---------- */

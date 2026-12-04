@@ -23,3 +23,8 @@ html.lf-simple .orb{opacity:.08!important}html.lf-simple .hero{box-shadow:none!i
 
 /* 5.0.2: tombol Studio tidak lagi menutupi daftar lagu: bulat kecil, transparan, di atas navigasi */
 #lf82-launch{padding:0;width:38px;height:38px;justify-content:center;font-size:0;gap:0;opacity:.72;right:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--nv)}#lf82-launch b{width:26px;height:26px;font-size:16px}#lf82-launch:active,#lf82-launch:focus-visible{opacity:1}body:has(#pl.on) #lf82-launch{display:none}
+
+/* 6.0.1: kartu Studio bisa diketuk (membuka fitur aslinya) */
+#lf82 .lf82-card.lf82-act{cursor:pointer;transition:transform .15s,border-color .2s,background .2s}#lf82 .lf82-card.lf82-act:active{transform:scale(.97)}#lf82 .lf82-card.lf82-act:hover{border-color:var(--p)}#lf82 .lf82-card.lf82-act:focus-visible{outline:3px solid var(--p2);outline-offset:3px}
+#lf82 .x46ic{margin-top:4px}#lf82 .x46ic button{background:none!important;border:0!important;padding:0!important;width:auto}#lf82 .x46ic button.on i{border-color:var(--p)}
+#lf82-launch b svg{display:block}

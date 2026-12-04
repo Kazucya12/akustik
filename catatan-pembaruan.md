@@ -1,3 +1,4 @@
+v6.1: video YouTube 25 menit ke atas (album penuh, kompilasi) otomatis dipecah jadi antrian lagu dari daftar waktu di deskripsi atau komentar teratas; berlaku dari mana pun lagunya diputar
 Studio: kartu (Audio, Lirik, Visualizer, Offline, Smart Discovery, Android) sekarang bisa diketuk dan membuka fitur aslinya; pilihan Ikon aplikasi disamakan dengan Pengaturan; tombol Studio memakai ikon garis
 v6.0 Personal Music Experience: Music Journey (level, misi harian, gelar), kartu Journey di Beranda, Discover Swipe (geser kanan = suka, kiri = lewati)
 Kolase Foto Lagu: Live Poster, poster dari aplikasi bergerak seperti Live Photo (zoom pelan, kartu melayang, garis waktu berjalan, kilau, partikel), pilihan gerak Lembut/Dinamis/Sinematik, simpan sebagai MP4 atau WebM

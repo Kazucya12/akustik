@@ -118,11 +118,63 @@ async function scrape(q, order) {
   } finally { clearTimeout(t); }
 }
 
+// v6.1: pecah video panjang (album penuh / kompilasi) jadi daftar lagu. Dipanggil sebagai /api/yt-music?tracks=VIDEO_ID[&d=detik]
+// Sumber daftar waktu: deskripsi video, lalu komentar teratas (banyak album menaruh daftar lagu di komentar yang disematkan).
+async function watchInfo(id) { // tanpa API key: baca halaman tonton (deskripsi + durasi)
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 6500);
+  try {
+    const r = await fetch('https://www.youtube.com/watch?v=' + id, { signal: c.signal, headers: { 'User-Agent': UA, 'Accept-Language': 'id,en;q=0.8' } });
+    if (!r.ok) return null;
+    const h = await r.text();
+    const m = /"shortDescription":"((?:[^"\\]|\\.)*)"/.exec(h), l = /"lengthSeconds":"(\d+)"/.exec(h);
+    let desc = ''; if (m) { try { desc = JSON.parse('"' + m[1] + '"'); } catch (e) { desc = ''; } }
+    return { desc, d: l ? +l[1] : 0 };
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function tracksFor(id, dHint, key) {
+  let desc = '', d = dHint || 0;
+  if (key) {
+    const o = await durations([id], key);
+    if (o) { if (o[id]) d = o[id]; desc = (o._desc && o._desc[id]) || ''; }
+  }
+  if (!desc || !d) { const w = await watchInfo(id); if (w) { if (!desc) desc = w.desc; if (!d) d = w.d; } }
+  if (!d) return { d: 0, tracks: [] };
+  let tr = parseTracks(desc, d), src = 'desc';
+  if (!tr.length && key) { // daftar lagu sering ada di komentar teratas / yang disematkan
+    try {
+      const r = await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&order=relevance&maxResults=40&textFormat=plainText&videoId=' + id + '&key=' + encodeURIComponent(key));
+      if (r.ok) {
+        const j = await r.json();
+        for (const it of (j.items || [])) {
+          const txt = (((it.snippet || {}).topLevelComment || {}).snippet || {}).textDisplay || '';
+          const x = parseTracks(txt, d);
+          if (x.length > tr.length) { tr = x; src = 'comment'; }
+        }
+      }
+    } catch (e) { /* abaikan */ }
+  }
+  return { d, tracks: tr, src: tr.length ? src : '' };
+}
+
 module.exports = async (req, res) => {
   // 120/menit: banyak pengguna HP seluler berbagi satu IP (CGNAT), jadi batas dibuat longgar
   if (!(await rl(req, res, 'yt', 120, 60))) return;
   const key = process.env.YOUTUBE_API_KEY || '';
   const sp = new URL(req.url, 'http://x').searchParams;
+  const tid = String(sp.get('tracks') || '');
+  if (tid) {
+    if (!/^[\w-]{11}$/.test(tid)) { res.status(400).json({ error: 'id video tidak valid' }); return; }
+    const tk = 'ma:ytt:' + tid;
+    try { const raw = await rl.redis(['GET', tk]); if (raw) { res.setHeader('Cache-Control', 'public, s-maxage=86400'); res.status(200).json(JSON.parse(raw)); return; } } catch (e) { /* lanjut */ }
+    try {
+      const out = await tracksFor(tid, Math.max(0, parseInt(sp.get('d'), 10) || 0), key);
+      if (out.tracks.length) { try { await rl.redis(['SET', tk, JSON.stringify(out), 'EX', 30 * 86400]); } catch (e) { /* abaikan */ } }
+      else { try { await rl.redis(['SET', tk, JSON.stringify(out), 'EX', 6 * 3600]); } catch (e) { /* abaikan */ } }
+      res.setHeader('Cache-Control', 'public, s-maxage=' + (out.tracks.length ? 86400 : 3600));
+      res.status(200).json(out);
+    } catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'Gagal membaca daftar lagu', code: 'upstream' }); }
+    return;
+  }
   const q = String(sp.get('q') || '').trim().slice(0, 100);
   if (!q) { res.status(200).json([]); return; }
   const o = String(sp.get('order') || '');

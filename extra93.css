@@ -1,0 +1,157 @@
+/* Loopify v6.4 Premium Studio (pasangan extra93.js dan extra94.js) */
+#pl{isolation:isolate}
+
+/* ---------- pil kualitas / DJ di pemutar ---------- */
+.x93pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 16px 10px}
+.x93q{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:99px;padding:5px 12px;font:600 11px/1.2 inherit;font-family:inherit;display:inline-flex;gap:5px;align-items:center;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.x93q b{font-weight:800;letter-spacing:.04em;color:var(--p2)}
+.x93q.hi{border-color:var(--p2);box-shadow:0 0 0 1px color-mix(in srgb,var(--p2) 35%,transparent),0 0 16px color-mix(in srgb,var(--p) 35%,transparent)}
+.x93q.dj b{letter-spacing:0}
+
+/* ---------- kartu & hero halaman ---------- */
+.x93hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:20px 16px;margin:4px 0 14px;border-radius:22px;border:1px solid var(--b);background:radial-gradient(120% 120% at 20% 0,color-mix(in srgb,var(--p) 30%,transparent),transparent 70%),var(--c);box-shadow:var(--sh)}
+.x93hero>i{font-style:normal;font-size:38px;line-height:1}
+.x93hero>b{font-size:18px}
+.x93hero>small{color:var(--mu);font-size:12px;line-height:1.5;max-width:300px}
+.x93n{color:var(--mu);font-size:11.5px;line-height:1.65;margin:8px 4px 4px}
+.x93row{display:flex;gap:10px;margin:10px 0;align-items:stretch}
+.x93row .btn{flex:1;margin:0}
+.x93row .in{flex:1;margin:0}
+.x93card{display:flex;gap:8px;margin:6px 0}
+.x93card>div{flex:1;border:1px solid var(--b);background:var(--c);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
+.x93card small{color:var(--mu);font-size:10.5px}
+.x93card b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x93card.dj{align-items:center}
+.x93card.dj>div{text-align:left;align-items:flex-start;padding:12px 14px}
+.x93card.dj>.btn{flex:0 0 auto;padding:10px 14px;margin:0}
+
+/* ---------- Hi-Fi ---------- */
+.x93opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.x93opts button{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:16px;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;font-family:inherit;cursor:pointer}
+.x93opts button b{font-size:14px}
+.x93opts button small{color:var(--mu);font-size:11px}
+.x93opts button.on{border-color:var(--p2);background:linear-gradient(145deg,color-mix(in srgb,var(--p) 28%,transparent),var(--c));box-shadow:0 0 18px color-mix(in srgb,var(--p) 30%,transparent)}
+
+/* ---------- slider ---------- */
+.x93sl{border:1px solid var(--b);background:var(--c);border-radius:16px;padding:12px 14px;margin:8px 0}
+.x93sl>div{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.x93sl b{color:var(--p2);font-weight:700}
+.x93rg{width:100%;accent-color:var(--p2);margin:0}
+
+/* ---------- beat matching ---------- */
+.x93bp{display:flex;gap:10px;align-items:center;border:1px solid var(--b);background:var(--c);border-radius:16px;padding:12px 14px;margin:8px 0}
+.x93bp>div{flex:1}
+.x93bp small{display:block;color:var(--mu);font-size:11px}
+.x93bp b{font-size:28px;color:var(--p2);line-height:1.1}
+.x93bp .btn{margin:0;padding:10px 12px;font-size:12px}
+
+/* ---------- AI DJ ---------- */
+.x93mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.x93mg button{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:16px;padding:14px 10px;display:flex;align-items:center;gap:10px;font-family:inherit;cursor:pointer;text-align:left}
+.x93mg button i{font-style:normal;font-size:22px}
+.x93mg button b{font-size:13px}
+.x93nx{display:flex;flex-direction:column;gap:2px}
+.x93nx>div{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--b)}
+.x93nx em{font-style:normal;color:var(--p2);font-weight:800;width:20px;text-align:center}
+.x93nx span{flex:1;min-width:0;font-size:13px;font-weight:600;display:flex;flex-direction:column;overflow:hidden}
+.x93nx span small{color:var(--mu);font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x93mini{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:99px;padding:5px 10px;font:600 11px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#x93say{position:absolute;left:12px;right:12px;top:max(64px,calc(env(safe-area-inset-top) + 56px));z-index:80;display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:18px;background:var(--nv,rgba(16,20,44,.92));border:1px solid var(--b);box-shadow:0 10px 30px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(-14px);pointer-events:none;transition:.3s}
+#x93say.on{opacity:1;transform:none}
+#x93say i{font-style:normal;font-size:20px}
+
+/* ---------- Personalisasi ---------- */
+.x93th{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.x93th button{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;cursor:pointer}
+.x93th button i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.3)}
+.x93th button b{font-size:10.5px;font-weight:600}
+.x93th button.on{border-color:var(--p2);box-shadow:0 0 0 1px var(--p2)}
+.x93bgp{height:150px;border-radius:18px;background-size:cover;background-position:center;border:1px solid var(--b);margin:6px 0}
+.x93ic{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.x93ic button{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;cursor:pointer}
+.x93ic img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.x93ic b{font-size:10.5px;font-weight:600}
+.x93ic button.on{border-color:var(--p2);box-shadow:0 0 0 1px var(--p2)}
+
+/* latar foto + visualizer di pemutar */
+.x93bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:blur(var(--x93b,14px)) brightness(var(--x93d,.55));transform:scale(1.12);pointer-events:none}
+.x93bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.45))}
+.x93vz{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* animasi cakram / sampul */
+@keyframes x93spin{to{transform:rotate(360deg)}}
+@keyframes x93pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes x93float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes x93sway{0%,100%{transform:perspective(700px) rotateY(-9deg)}50%{transform:perspective(700px) rotateY(9deg)}}
+#pl.a93-putar .disc{animation:x93spin 22s linear infinite!important}
+#pl.a93-putar .disc img{border-radius:50%!important}
+#pl.a93-denyut .disc{animation:x93pulse 1.6s ease-in-out infinite!important}
+#pl.a93-melayang .disc{animation:x93float 4.5s ease-in-out infinite!important}
+#pl.a93-ayun .disc{animation:x93sway 6s ease-in-out infinite!important}
+#pl.a93-pz .disc{animation-play-state:paused!important}
+
+/* gaya notifikasi */
+.x93n-kaca #isl,.x93n-kaca #toast{background:rgba(20,24,52,.55)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.18)!important}
+.x93n-solid #isl,.x93n-solid #toast{background:#000!important;border:1px solid rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+.x93n-minim #toast{padding:6px 12px!important;font-size:11px!important;border-radius:10px!important}
+.x93n-minim #toast img{display:none!important}
+.x93n-minim #isl.big{--ih:140px;border-radius:26px}
+
+/* ---------- Profil Musik ---------- */
+.x93pf{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border-radius:24px;border:1px solid var(--b);background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--p) 35%,transparent),transparent 70%),var(--c);box-shadow:var(--sh);text-align:center}
+.x93pf>b{font-size:20px}
+.x93pf>small{color:var(--mu);font-size:12px}
+.x93pf .x85p{width:70%}
+.x93av{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2)) center/cover;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.35)}
+.x93lv{font-size:12px;font-weight:700;color:var(--p2);background:color-mix(in srgb,var(--p) 18%,transparent);border-radius:99px;padding:5px 12px}
+.x93st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.x93st>div{border:1px solid var(--b);background:var(--c);border-radius:14px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.x93st b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x93st small{font-size:9.5px;color:var(--mu)}
+.x93ar{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.x93ar::-webkit-scrollbar{display:none}
+.x93ar>div{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.x93ar i{font-style:normal;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.x93ar b{font-size:11px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x93ar small{font-size:10px;color:var(--mu)}
+.x93pls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.x93pls button{border:1px solid var(--b);background:linear-gradient(145deg,color-mix(in srgb,var(--p) 22%,transparent),var(--c));color:var(--tx);border-radius:16px;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;font-family:inherit;cursor:pointer}
+.x93pls i{font-style:normal;color:var(--p2)}
+.x93pls b{font-size:13px}
+.x93pls small{font-size:11px;color:var(--mu)}
+.x93bd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.x93bd span{border:1px solid var(--b);background:var(--c);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600}
+
+/* ---------- Ruang Dengar ---------- */
+.x93mem{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.x93mem span{border:1px solid var(--b);background:var(--c);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600}
+.x93np{display:flex;align-items:center;gap:10px;border:1px solid var(--b);background:linear-gradient(145deg,color-mix(in srgb,var(--p) 22%,transparent),var(--c));border-radius:16px;padding:10px 14px}
+.x93np i{font-style:normal;color:var(--p2)}
+.x93np span{display:flex;flex-direction:column;font-weight:700;font-size:13px;min-width:0}
+.x93np small{color:var(--mu);font-weight:400;font-size:11px}
+.x93chat{max-height:240px;overflow-y:auto;border:1px solid var(--b);background:var(--c);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45}
+.x93chat b{color:var(--p2)}
+.x93chat .h b{color:#ffcf5c}
+
+/* ---------- gambar bagikan ---------- */
+#x93img{position:absolute;inset:0;z-index:95;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+#x93img.on{display:flex}
+#x93img img{max-width:100%;max-height:72%;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#x93img .row{display:flex;gap:10px}
+
+/* ---------- Beranda ---------- */
+.x93h{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.x93h button{border:1px solid var(--b);background:var(--c);color:var(--tx);border-radius:18px;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;font-family:inherit;cursor:pointer;box-shadow:var(--sh)}
+.x93h i{font-style:normal;font-size:22px;margin-bottom:2px}
+.x93h b{font-size:13px}
+.x93h small{font-size:10.5px;color:var(--mu);line-height:1.35}
+
+/* ---------- slide Wrapped tambahan ---------- */
+.wr-s .x93hb{display:flex;align-items:flex-end;gap:3px;height:120px;width:100%;margin:18px 0 4px}
+.wr-s .x93hb i{flex:1;background:rgba(255,255,255,.4);border-radius:3px 3px 0 0;display:block}
+.wr-s .x93hb i.t{background:#fff}
+.wr-s .x93hl{display:flex;justify-content:space-between;width:100%;font-size:11px;opacity:.8}
+
+@media (prefers-reduced-motion:reduce){#pl .disc{animation:none!important}}
+.eco #pl .disc{animation:none!important}
+.eco .x93vz{display:none}

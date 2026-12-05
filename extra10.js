@@ -202,6 +202,7 @@
     if(d.songs[0])s.push('<p>Lagu nomor 1-mu</p><h2>'+E(d.songs[0].n)+'</h2><p>'+E(d.songs[0].a)+'</p><div class="big">'+Math.max(1,Math.round(d.songs[0].s/60))+'</div><p>menit diputar'+(d.songs[0].c?' · '+(+d.songs[0].c||0)+'x diputar':'')+'</p>');
     if(d.songs.length)s.push('<h2>5 lagu teratasmu</h2><div class="wr-l">'+d.songs.map(function(x,i){return'<div><em>'+(i+1)+'</em><span>'+E(x.n)+'<small>'+E(x.a)+'</small></span></div>'}).join('')+'</div>');
     if(d.arts.length)s.push('<p>Artis yang paling sering kamu dengar</p><h2>'+E(d.arts[0].n)+'</h2><div class="wr-l">'+d.arts.map(function(x,i){return'<div><em>'+(i+1)+'</em><span>'+E(x.n)+'<small>'+Math.max(1,Math.round(x.s/60))+' menit</small></span></div>'}).join('')+'</div>');
+    try{if(window.wrExtra)window.wrExtra(d,s)}catch(e){}
     s.push('<h2>Terima kasih sudah mendengarkan.</h2><p>Terus putar, terus temukan lagu baru.</p><button class="wr-btn" onclick="wrShare()">Bagikan ringkasan</button>');
     return s;
   }
@@ -232,6 +233,7 @@
     d.songs.forEach(function(t,k){x.font='700 44px sans-serif';x.fillStyle='rgba(255,255,255,.6)';x.fillText(String(k+1),80,800+k*86);x.fillStyle='#fff';x.fillText(wrapTxt(x,t.n,0,'700 44px sans-serif',W-240),150,800+k*86)});
     x.font='700 46px sans-serif';x.fillStyle='#fff';x.fillText('Artis teratas',80,1290);
     d.arts.forEach(function(t,k){x.font='700 44px sans-serif';x.fillStyle='rgba(255,255,255,.6)';x.fillText(String(k+1),80,1370+k*86);x.fillStyle='#fff';x.fillText(wrapTxt(x,t.n,0,'700 44px sans-serif',W-240),150,1370+k*86)});
+    try{if(window.wrPosterX)window.wrPosterX(x,W,H,d)}catch(e){}
     x.textAlign='center';x.font='700 40px sans-serif';x.fillText('Loopify',W/2,H-70);
     showCard(c,'loopify-wrapped.png');
   };
@@ -240,7 +242,7 @@
     var h1=v.querySelector('h1');if(!h1||h1.textContent.trim()!=='Profil')return;
     var first=v.querySelector('.pcard');if(!first)return;
     var d=document.createElement('div');d.className='wr-c';d.setAttribute('data-wr','1');d.setAttribute('onclick',"wrOpen('all')");
-    d.innerHTML='<span class="wr-e">✨</span><div><b>Loopify Wrapped</b><br><small>Lihat rangkuman dengarmu</small><div class="wr-p"><span onclick="event.stopPropagation();wrOpen(\'all\')">Semua</span><span onclick="event.stopPropagation();wrOpen(\'m0\')">Bulan ini</span><span onclick="event.stopPropagation();wrOpen(\'m1\')">Bulan lalu</span></div></div>';
+    d.innerHTML='<span class="wr-e">✨</span><div><b>Loopify Wrapped</b><br><small>Lihat rangkuman dengarmu</small><div class="wr-p"><span onclick="event.stopPropagation();wrOpen(\'w0\')">Minggu ini</span><span onclick="event.stopPropagation();wrOpen(\'m0\')">Bulan ini</span><span onclick="event.stopPropagation();wrOpen(\'m1\')">Bulan lalu</span><span onclick="event.stopPropagation();wrOpen(\'y0\')">Tahun ini</span><span onclick="event.stopPropagation();wrOpen(\'all\')">Semua</span></div></div>';
     first.after(d);
   }
 

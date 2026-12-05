@@ -59,7 +59,7 @@
   function pos(){return cur&&!cur.yt?+act.currentTime||0:0}
   function hostTick(){
     if(!J||J.role!='host'||!cur||cur.loc)return;
-    api({action:'jam_put',code:J.code,track:clean(cur),pos:pos(),playing:cur.yt?true:!act.paused}).catch(function(e){if(e&&(e.status==404||e.status==401))x19End()});
+    api({action:'jam_put',code:J.code,track:clean(cur),pos:pos(),playing:cur.yt?true:!act.paused,queue:(window.x19Q?window.x19Q():undefined)}).catch(function(e){if(e&&(e.status==404||e.status==401))x19End()});
   }
   function apply(s){
     if(!s||!s.track)return;var t=toLocal(s.track);
@@ -74,6 +74,8 @@
     x19End();
     api({action:'jam_get',code:c}).then(function(s){J={role:'guest',code:c};J.t=setInterval(guestTick,3000);bar();apply(s)}).catch(function(e){err(e&&e.status==404?{msg:'Kode Jam tidak ditemukan atau sudah berakhir.'}:e)});
   }
+  /* v6.4: dipakai halaman Ruang Dengar (extra93.js) */
+  window.x19State=function(){return J};window.x19Api=api;window.x19Local=toLocal;window.x19Join=jamJoin;window.x19Auth=auth;
   window.x19Jam=async function(){
     var k=await uiPick('Jam · dengar bareng',J?['Salin tautan Jam','Keluar dari Jam']:['Mulai Jam (jadi host)','Gabung dengan kode']);if(k==null)return;
     if(!auth())return need();

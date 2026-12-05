@@ -1,19 +1,10 @@
 name: Build Loopify iOS IPA
 
+# Build iOS hanya jalan manual (tab Actions > Build Loopify iOS IPA > Run workflow).
+# Butuh akun Apple Developer + 4 secret: IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD,
+# IOS_PROVISION_PROFILE_BASE64, IOS_TEAM_ID. Belum diisi = build ini memang akan gagal.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'index.html'
-      - '*.js'
-      - '*.css'
-      - 'api/**'
-      - 'lib/**'
-      - 'build.js'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - 'ios-native/**'
-      - '.github/workflows/build-ios.yml'
 
 concurrency:
   group: build-loopify-ios

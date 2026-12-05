@@ -171,3 +171,21 @@ Client Secret hanya digunakan oleh fungsi server `/api/musicapi`; jangan pernah 
 - **Loading screen:** animasi lebih ringan, transisi fade lebih lembut, dan waktu minimum dipersingkat agar aplikasi lebih cepat siap.
 - **Kompatibilitas:** API musik, pencarian, sumber JioSaavn/YouTube, penyimpanan playlist, dan playback lama tidak diganti.
 - File baru: `extra83.js`, `extra83.css`; jembatan kontrol player ditambahkan ke `app.js`. Jalankan `node build.js` setelah mengubah sumber.
+
+## v6.2 — Pencarian lebih pintar
+- **Modul pencarian terpisah** (`searchcore.js`, fungsi murni tanpa DOM, tes di `test/search91.js`): `norm`, `lev`, `phon`, `score`, `scoreTA`, `junk`, `langGroup`, `durOk`, `lineHit`, `hiLine`, `rankHistory`, `topFromStats`. `extra48.js` memakainya lewat `window.SearchCore`; tingkatan skor lama (100/86/72/58/52) tidak berubah, hanya ditambah toleransi typo per kata dan penyamaan ejaan.
+- **Skor judul + artis:** kata kunci boleh terbagi ("tulus hati hati" cocok lagu "Hati-Hati di Jalan" milik Tulus).
+- **Sampah turun urutan:** slowed, reverb, sped up, nightcore, 8D, karaoke, instrumental, mashup, cover, live, remix, dj, lofi, dan video "full album" tidak dihapus tetapi diurutkan di bawah; tidak dihukum bila kata itu ada di kata kunci. Akustik sengaja tidak dihukum.
+- **Filter tab Lagu:** bahasa (Indonesia, Jawa, Luar negeri; ditebak dari judul, nama artis, dan daftar artis, jadi perkiraan) dan durasi (di bawah 6 menit). Lagu yang bahasa atau durasinya tidak diketahui tetap lolos.
+- **Cache lintas sesi** (`extra91.js`, IndexedDB `loopify91`): hasil online 24 jam, maksimal 150 kata kunci. Hasil Library tidak disimpan. Yang lebih tua dari 8 menit tampil dulu lalu dicari ulang di latar; bila gagal, hasil lama dipertahankan.
+- **Batalkan permintaan lama:** saat kata kunci berganti sebelum hasil lama selesai, `/api/music`, `/api/yt-music`, `/api/yt-search`, dan `/api/jiosaavn?action=search` untuk kata kunci lama dibatalkan. Hanya `q` yang sama persis yang disentuh. Matikan lewat `localStorage.setItem('x91off','1')`.
+- **Riwayat cerdas:** urutan menurut seringnya dipakai dan kebaruan (`ls x91hf`); saat kolom kosong tampil **Sering kamu putar** dari statistik dengar di perangkat.
+- **Pencarian suara:** tombol mikrofon (Web Speech, `id-ID`) hanya muncul bila peramban mendukung. WebView Android bawaan umumnya tidak punya API ini, jadi di APK tombol tidak tampil (perlu jembatan native bila ingin ada).
+- **Lirik:** baris yang cocok ditebalkan; cocok juga bila 80% kata kunci (4 kata ke atas) ada di satu baris.
+
+## v6.3 — Cadangan saat YouTube habis (`extra92.js`)
+- Pencarian tidak bergantung pada YouTube: hasil JioSaavn dan Deezer tampil sendiri, YouTube hanya tambahan. Pesan galat YouTube baru muncul bila semua sumber kosong.
+- Pemutaran lagu Deezer: dulu selalu mencari versi YouTube. Sekarang YouTube yang terdeteksi mati (429 atau 501, diingat 10 menit) dilewati, lagu langsung dicarikan di JioSaavn. Bila YouTube sehat tapi tidak menemukan lagunya, JioSaavn dicoba sebagai cadangan terakhir.
+- Pencocokan JioSaavn ketat (judul sama persis setelah dibersihkan, artis cocok) agar tidak memutar lagu yang salah. Lagu yang tidak ada di JioSaavn tetap berakhir "tidak bisa diputar".
+- Lagu JioSaavn tidak berubah: sudah diputar langsung, dan baru jatuh ke YouTube bila audionya gagal.
+

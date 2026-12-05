@@ -71,10 +71,18 @@ async function lyricsById(b, id) {
 }
 
 // v4.37: ambil alamat audio langsung dari berbagai bentuk respons backend (media_url atau downloadUrl[])
-function mediaOf(x) {
+// v6.4: br = bitrate yang diminta (96 / 160 / 320) dari pengaturan Kualitas Audio; kosong = 320 seperti sebelumnya
+function pickBr(list, br) {
+  const want = [96, 160, 320].includes(+br) ? +br : 320;
+  const have = list.map((d) => ({ d, n: parseInt(String(d.quality || '').replace(/\D/g, ''), 10) || 0 })).filter((x) => x.n >= 48);
+  if (!have.length) return null;
+  const le = have.filter((x) => x.n <= want).sort((a, b) => b.n - a.n)[0];
+  return (le || have.sort((a, b) => a.n - b.n)[0]).d;
+}
+function mediaOf(x, br) {
   if (!x || typeof x !== 'object') return '';
   if (Array.isArray(x.downloadUrl) && x.downloadUrl.length) {
-    const best = x.downloadUrl.find((d) => /320/.test(String(d.quality || ''))) || x.downloadUrl[x.downloadUrl.length - 1];
+    const best = pickBr(x.downloadUrl, br) || x.downloadUrl.find((d) => /320/.test(String(d.quality || ''))) || x.downloadUrl[x.downloadUrl.length - 1];
     const u = best && (best.url || best.link);
     if (u) return https(u);
   }
@@ -82,7 +90,7 @@ function mediaOf(x) {
   const m = x.media_url || mi.media_url || '';
   return /^https?:\/\//i.test(String(m)) ? https(m) : '';
 }
-async function streamOf(b, id, t, a) {
+async function streamOf(b, id, t, a, br) {
   const e = encodeURIComponent;
   const tries = [b + '/song/get/?id=' + e(id), b + '/api/songs/' + e(id), b + '/songs/' + e(id)];
   for (const u of tries) {
@@ -90,7 +98,7 @@ async function streamOf(b, id, t, a) {
       const j = await jget(u, 7000);
       const d = j && j.data;
       const x = Array.isArray(j) ? j[0] : Array.isArray(d) ? d[0] : d || j;
-      const m = mediaOf(x);
+      const m = mediaOf(x, br);
       if (m) return m;
     } catch (err) { /* coba alamat berikutnya */ }
   }
@@ -99,7 +107,7 @@ async function streamOf(b, id, t, a) {
       const j = await jget(b + '/song/?query=' + e((t + ' ' + (a || '')).trim()) + '&lyrics=false&songdata=true', 9000);
       const arr = Array.isArray(j) ? j : j && (j.songs || j.data || j.results) || [];
       const hit = arr.find((x) => x && String(x.id) === String(id)) || arr.find((x) => norm(x && (x.song || x.title || x.name)) === norm(t));
-      const m = mediaOf(hit);
+      const m = mediaOf(hit, br);
       if (m) return m;
     } catch (err) { /* menyerah */ }
   }
@@ -219,7 +227,7 @@ module.exports = async (req, res) => {
       if (!(await require('./_rl')(req, res, 'jst', 60, 60))) return;
       const id = String(u.searchParams.get('id') || '').trim();
       if (!/^[\w-]{1,40}$/.test(id)) { res.status(400).json({ error: 'id tidak valid' }); return; }
-      const url = await streamOf(b, id, clip(u.searchParams.get('t'), 100), clip(u.searchParams.get('a'), 60));
+      const url = await streamOf(b, id, clip(u.searchParams.get('t'), 100), clip(u.searchParams.get('a'), 60), u.searchParams.get('br'));
       res.setHeader('Cache-Control', 'private, max-age=120');
       res.status(200).json({ url });
       return;

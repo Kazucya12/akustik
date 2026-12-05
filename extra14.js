@@ -32,6 +32,14 @@
       }
       if(!t.loc){
         toast('Memutar video serupa…');
+        /* YouTube Music dulu: lagu terkait asli tanpa kuota API */
+        try{
+          var yu=t.yt?'/api/ytm?related='+encodeURIComponent(vidOf(t)):'/api/ytm?like='+encodeURIComponent((usable(t.artist)?t.artist+' ':'')+clean(t.title));
+          var rr=await fetch(yu);
+          if(rr.ok){var aa=await rr.json();
+            if(Array.isArray(aa)){var ym=aa.filter(function(x){return x&&x.id&&!skip['y'+x.id]&&!skip[x.id]}).map(function(x){return mkV(x.id,x.title,x.artist)});
+              if(ym.length>=3){if(!force&&cur!==t)return;playV(ym.slice(0,15),0,1);return}}}
+        }catch(e){}
         var yq=(usable(t.artist)?t.artist+' ':'')+clean(t.title);
         var v=(await ytSearch(yq)).filter(function(x){return !skip[x.id]});
         if(!force&&cur!==t)return;

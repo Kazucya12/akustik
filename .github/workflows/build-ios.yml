@@ -1,0 +1,112 @@
+name: Build Loopify iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - '*.js'
+      - '*.css'
+      - 'api/**'
+      - 'lib/**'
+      - 'build.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'ios-native/**'
+      - '.github/workflows/build-ios.yml'
+
+concurrency:
+  group: build-loopify-ios
+  cancel-in-progress: false
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies and bundle web app
+        run: |
+          npm install
+          npm run build
+          mkdir -p www
+          cp index.html manifest.json loopify.js loopify.css sw.js ./*.png www/
+          test -s www/index.html && test -s www/loopify.js && test -s www/loopify.css
+      - name: Generate Capacitor iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+          python3 - <<'PY'
+          import plistlib
+          p='ios/App/App/Info.plist'
+          with open(p,'rb') as f: d=plistlib.load(f)
+          modes=set(d.get('UIBackgroundModes',[])); modes.add('audio')
+          d['UIBackgroundModes']=sorted(modes)
+          d['NSAppleMusicUsageDescription']='Loopify uses music library access only when you choose to import audio from your device.'
+          with open(p,'wb') as f: plistlib.dump(d,f)
+          PY
+          python3 - <<'PY'
+          p='ios/App/App/AppDelegate.swift'
+          s=open(p).read()
+          if 'import AVFoundation' not in s:
+              s='import AVFoundation\n'+s
+          marker='    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {'
+          if marker in s and 'audio.setCategory(.playback' not in s:
+              setup='\n        do {\n            let audio = AVAudioSession.sharedInstance()\n            try audio.setCategory(.playback, mode: .default, options: [.allowAirPlay, .allowBluetoothA2DP])\n            try audio.setActive(true)\n        } catch {\n            NSLog("[Loopify] Audio session: %@", error.localizedDescription)\n        }'
+              s=s.replace(marker, marker+setup,1)
+          open(p,'w').write(s)
+          PY
+      - name: Configure signing certificate and provisioning profile
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+        run: |
+          set -e
+          test -n "$IOS_CERTIFICATE_BASE64" || (echo 'Missing IOS_CERTIFICATE_BASE64 secret' && exit 1)
+          test -n "$IOS_CERTIFICATE_PASSWORD" || (echo 'Missing IOS_CERTIFICATE_PASSWORD secret' && exit 1)
+          test -n "$IOS_PROVISION_PROFILE_BASE64" || (echo 'Missing IOS_PROVISION_PROFILE_BASE64 secret' && exit 1)
+          CERT_PATH="$RUNNER_TEMP/ios_distribution.p12"
+          PROFILE_PATH="$RUNNER_TEMP/loopify.mobileprovision"
+          KEYCHAIN_PATH="$RUNNER_TEMP/loopify-signing.keychain-db"
+          echo "$IOS_CERTIFICATE_BASE64" | base64 -D -o "$CERT_PATH"
+          echo "$IOS_PROVISION_PROFILE_BASE64" | base64 -D -o "$PROFILE_PATH"
+          security create-keychain -p "$IOS_CERTIFICATE_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$IOS_CERTIFICATE_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/profile.plist")
+          echo "IOS_PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+      - name: Archive and export IPA
+        env:
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -e
+          test -n "$IOS_TEAM_ID" || (echo 'Missing IOS_TEAM_ID secret' && exit 1)
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Loopify.xcarchive" DEVELOPMENT_TEAM="$IOS_TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER=com.loopify.ios PROVISIONING_PROFILE_SPECIFIER="$IOS_PROFILE_NAME" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" archive
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>ad-hoc</string>
+          <key>signingStyle</key><string>manual</string>
+          <key>signingCertificate</key><string>Apple Distribution</string>
+          <key>teamID</key><string>$IOS_TEAM_ID</string>
+          <key>provisioningProfiles</key><dict><key>com.loopify.ios</key><string>$IOS_PROFILE_NAME</string></dict>
+          <key>compileBitcode</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Loopify.xcarchive" -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Loopify-iOS-IPA
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 14

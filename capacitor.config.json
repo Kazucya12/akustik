@@ -1,0 +1,11 @@
+{
+  "appId": "com.loopify.ios",
+  "appName": "Loopify",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#060928",
+    "preferredContentMode": "mobile"
+  }
+}

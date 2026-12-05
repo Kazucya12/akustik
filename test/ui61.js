@@ -3,7 +3,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const bundle = fs.readFileSync(path.join(root, 'loopify.js'), 'utf8').replace(/<\/script>/g, '<\\/script>');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="loopify.js"><\/script>/, '<script>' + bundle + '</script>');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script src="loopify.js"><\/script>/, () => '<script>' + bundle + '</script>');
 const css = fs.readFileSync(path.join(root, 'loopify.css'), 'utf8');
 const errs = [];
 const vc = new VirtualConsole(); vc.on('jsdomError', (e) => errs.push((e.detail && e.detail.message) || e.message));

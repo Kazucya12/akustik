@@ -188,8 +188,10 @@ module.exports = async (req, res) => {
     res.status(200).json(hit.out); return;
   }
   let items = [], dur = null, via = 'api', apiErr = null;
-  // 1) YouTube Data API (kalau key ada)
-  if (key) {
+  // 1) YouTube Data API (kalau key ada). v6.4: bila kuota harian baru saja habis, lewati API 1 jam (langsung ke cadangan) supaya cepat
+  let tripped = false;
+  if (key) { try { tripped = !!(await rl.redis(['GET', 'ma:ytquota'])); } catch (e) { tripped = false; } }
+  if (key && !tripped) {
     try {
       const base = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=50' +
         '&q=' + encodeURIComponent(q) + ord + '&key=' + encodeURIComponent(key);
@@ -205,7 +207,10 @@ module.exports = async (req, res) => {
       };
       items = await run('&videoCategoryId=10');
       if (!items.length) items = await run('');
-    } catch (e) { apiErr = e; items = []; }
+    } catch (e) {
+      apiErr = e; items = [];
+      if (e && e.status === 403 && /quota|limit/i.test(e.reason || '')) { try { await rl.redis(['SET', 'ma:ytquota', '1', 'EX', 3600]); } catch (x) { /* abaikan */ } }
+    }
   }
   // 2) Cadangan tanpa key kalau API gagal / key kosong / hasil kosong
   if (!items.length) {

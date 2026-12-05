@@ -173,23 +173,26 @@ window.plCv=i=>{
       const take=(arr,max)=>{const o=[];(arr||[]).forEach(x=>{if(o.length>=max||!x||!(x.yt||x.url)||x.id==t.id||BAD.test(x.title)||sameTitle(x))return;const n=norm(x.title);if(seen.has(n))return;seen.add(n);o.push(x)});return o};
       const kw=String(typeof lq=='string'?lq:'').trim();
       /* 1. suasana/kata kunci yang sama: lagu lain dari hasil pencarian itu (mis. "galau" -> lagu galau lainnya) */
-      let kwl=take(lists[k]||[],10);
-      if(kwl.length<10&&kw&&norm(kw)!==na&&norm(kw)!==nt){try{kwl=kwl.concat(take(await ytSearch(kw),10-kwl.length))}catch(e){}}
+      /* 0. YouTube Music: lagu terkait asli (tanpa kuota API); bila sudah cukup, pencarian YouTube biasa dilewati */
+      let ym=[];
+      try{const r=await fetch('/api/ytm?related='+encodeURIComponent(vidOf(t)));if(r.ok){const a=await r.json();if(Array.isArray(a))ym=take(a.map(x=>mkV(x.id,x.title,x.artist)),15)}}catch(e){}
+      let kwl=ym.length>=10?[]:take(lists[k]||[],10);
+      if(ym.length<10&&kwl.length<10&&kw&&norm(kw)!==na&&norm(kw)!==nt){try{kwl=kwl.concat(take(await ytSearch(kw),10-kwl.length))}catch(e){}}
       /* 2. lagu lain dari artis yang sama */
       let ar=[];
-      if(art){for(const s of [art+' lagu',art]){let r=[];try{r=await ytSearch(s)}catch(e){}ar=ar.concat(take(r,8-ar.length));if(ar.length>=8)break}}
-      else if(!kwl.length){let r=[];try{r=await ytSearch(nt+' lagu')}catch(e){}ar=take(r,8)}
+      if(art&&ym.length<10){for(const s of [art+' lagu',art]){let r=[];try{r=await ytSearch(s)}catch(e){}ar=ar.concat(take(r,8-ar.length));if(ar.length>=8)break}}
+      else if(!kwl.length&&!ym.length){let r=[];try{r=await ytSearch(nt+' lagu')}catch(e){}ar=take(r,8)}
       if(na)ar=ar.filter(x=>norm(x.artist)===na).concat(ar.filter(x=>norm(x.artist)!==na));
       /* 3. masih kurang: lagu dari artis yang paling sering muncul di riwayat putar & favorit */
       let hs=[];
-      if(kwl.length+ar.length<12){
+      if(ym.length+kwl.length+ar.length<12){
         const cnt={};
         [].concat(hist||[],(favs||[]).map(rs)).forEach(x=>{const a=x&&String(x.artist||'').trim();if(a&&!GEN.test(a)&&norm(a)!==na)cnt[a]=(cnt[a]||0)+1});
         for(const a of Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]).slice(0,2)){let r=[];try{r=await ytSearch(a+' lagu')}catch(e){}hs=hs.concat(take(r,4))}
       }
       const live=t.yt?vcur:cur;
       if(live&&live.id!==t.id)return;      // lagu sudah diganti sebelum saran selesai dimuat
-      let rel=[...kwl,...ar,...hs];
+      let rel=[...ym,...kwl,...ar,...hs];
       if(window.x74&&window.x74.on()){try{rel=await window.x74.filter(t,rel)}catch(e){}if((t.yt?vcur:cur).id!==t.id)return}   /* v4.79: bahasa yang sama */
       rel=rel.slice(0,20);
       if(!rel.length){toast('Belum ada lagu terkait. Buka Antrean lalu ketuk ✨ Mirip lagu ini');return}

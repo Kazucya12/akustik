@@ -97,5 +97,6 @@
       if(s){[['🧭','Music Journey','goJourney85()'],['💘','Discover Swipe','goSwipe85()']].forEach(function(x){var d=document.createElement('div');d.className='ft';d.setAttribute('data-x85','m');d.setAttribute('onclick',x[2]);d.innerHTML='<span>'+x[0]+'</span><div>'+x[1]+'</div>';s.parentNode.insertBefore(d,s)})}}
   }catch(e){console.error('[loopify] x85',e)}}
   var it;try{new MutationObserver(function(){clearTimeout(it);it=setTimeout(inject,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  window.x85={lvl:lvl,titles:titles,streak:streak,fmtH:fmtH,xp:xp,J:function(){return J}};
   inject();
 })();

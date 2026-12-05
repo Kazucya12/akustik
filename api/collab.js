@@ -1,6 +1,7 @@
 // POST /api/collab { action, session, ... }  (wajib login; database & AUTH_SECRET sama dengan /api/auth)
 //  Playlist kolaboratif: co_create {name,d,tracks} -> {code,name,d,tr} | co_sync {code,add[],rm[]} -> {code,name,d,tr}
-//  Jam (dengar bareng):  jam_start {track,pos,playing} -> {code} | jam_put {code,track,pos,playing} | jam_get {code} | jam_end {code}
+//  Jam (dengar bareng):  jam_start {track,pos,playing} -> {code} | jam_put {code,track,pos,playing,queue[]} | jam_get {code} | jam_end {code}
+//  Ruang Dengar (v6.4):  jam_say {code,text} (obrolan) | jam_add {code,track} (usul lagu dari tamu) | jam_sq_rm {code,id} (host hapus usulan)
 const crypto = require('crypto');
 const PREFIX = 'ma:';
 async function rd(...cmd) {
@@ -36,6 +37,27 @@ const newCode = () => { let s = ''; for (let i = 0; i < 6; i++) s += A[crypto.ra
 const okCode = (c) => { c = String(c || '').toUpperCase(); return /^[A-HJ-NP-Z2-9]{6}$/.test(c) ? c : ''; };
 const pubCo = (d) => ({ code: d.code, name: d.name, d: d.d, tr: d.tr });
 const COTTL = 90 * 86400, JAMTTL = 6 * 3600;
+const JAMX = 6 * 3600;
+const PRES = 15000;
+async function presence(code, who) {
+  try { await rd('HSET', 'jam:' + code + ':p', who, Date.now()); await rd('EXPIRE', 'jam:' + code + ':p', 60); } catch (e) { /* presence opsional */ }
+}
+async function members(code) {
+  try {
+    const a = await rd('HGETALL', 'jam:' + code + ':p');
+    const out = [];
+    for (let i = 0; Array.isArray(a) && i + 1 < a.length; i += 2) if (Date.now() - (+a[i + 1] || 0) < PRES) out.push(String(a[i]).slice(0, 30));
+    return out;
+  } catch (e) { return []; }
+}
+async function lrange(k, n) {
+  try { const a = await rd('LRANGE', k, -n, -1); return (Array.isArray(a) ? a : []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }
+}
+async function lpush(k, o, max) {
+  await rd('RPUSH', k, JSON.stringify(o)); await rd('LTRIM', k, -max, -1); await rd('EXPIRE', k, JAMX);
+}
+const cleanQ = (a) => (Array.isArray(a) ? a : []).map(cleanT).filter(Boolean).slice(0, 15);
+
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -74,7 +96,8 @@ module.exports = async (req, res) => {
         if (!track) { res.status(400).json({ error: 'Putar lagu online dulu' }); return; }
         let c = newCode();
         while (await rd('EXISTS', 'jam:' + c)) c = newCode();
-        await rd('SET', 'jam:' + c, JSON.stringify({ host: s.e, hn: who, track, pos: +b.pos || 0, playing: !!b.playing, ts: Date.now() }), 'EX', JAMTTL);
+        await rd('SET', 'jam:' + c, JSON.stringify({ host: s.e, hn: who, track, queue: [], pos: +b.pos || 0, playing: !!b.playing, ts: Date.now() }), 'EX', JAMTTL);
+        presence(c, who);
         res.status(200).json({ code: c }); return;
       }
       case 'jam_put': {
@@ -82,17 +105,52 @@ module.exports = async (req, res) => {
         if (!j) { res.status(404).json({ error: 'Jam sudah berakhir' }); return; }
         if (j.host !== s.e) { res.status(403).json({ error: 'Hanya host yang bisa mengubah' }); return; }
         const track = cleanT(b.track) || j.track;
-        await rd('SET', 'jam:' + code, JSON.stringify({ ...j, track, pos: +b.pos || 0, playing: !!b.playing, ts: Date.now() }), 'EX', JAMTTL);
+        const queue = Array.isArray(b.queue) ? cleanQ(b.queue) : j.queue || [];
+        await rd('SET', 'jam:' + code, JSON.stringify({ ...j, track, queue, pos: +b.pos || 0, playing: !!b.playing, ts: Date.now() }), 'EX', JAMTTL);
+        presence(code, who);
         res.status(200).json({ ok: 1 }); return;
       }
       case 'jam_get': {
         const j = code && (await getJ('jam:' + code));
         if (!j) { res.status(404).json({ error: 'Jam tidak ditemukan atau sudah berakhir' }); return; }
-        res.status(200).json({ track: j.track, pos: j.pos, playing: j.playing, ts: j.ts, now: Date.now(), host: j.hn }); return;
+        await presence(code, who);
+        const [chat, sq, mem] = await Promise.all([lrange('jam:' + code + ':c', 30), lrange('jam:' + code + ':s', 15), members(code)]);
+        res.status(200).json({ track: j.track, pos: j.pos, playing: j.playing, ts: j.ts, now: Date.now(), host: j.hn, queue: j.queue || [], chat, sq, mem, isHost: j.host === s.e }); return;
+      }
+      case 'jam_say': {
+        const j = code && (await getJ('jam:' + code));
+        if (!j) { res.status(404).json({ error: 'Ruang sudah berakhir' }); return; }
+        const text = clip(b.text, 200);
+        if (!text) { res.status(400).json({ error: 'Pesan kosong' }); return; }
+        const ok = await rd('SET', 'jam:' + code + ':rl:' + crypto.createHash('sha1').update(s.e).digest('hex').slice(0, 12), '1', 'EX', '1', 'NX');
+        if (!ok) { res.status(429).json({ error: 'Pelan-pelan, jangan terlalu cepat' }); return; }
+        await lpush('jam:' + code + ':c', { n: who, t: text, ts: Date.now(), h: j.host === s.e ? 1 : 0 }, 40);
+        res.status(200).json({ ok: 1 }); return;
+      }
+      case 'jam_add': {
+        const j = code && (await getJ('jam:' + code));
+        if (!j) { res.status(404).json({ error: 'Ruang sudah berakhir' }); return; }
+        const track = cleanT(b.track);
+        if (!track) { res.status(400).json({ error: 'Lagu tidak valid' }); return; }
+        const cur = await lrange('jam:' + code + ':s', 15);
+        if (cur.some((x) => x && x.track && String(x.track.id) === String(track.id))) { res.status(200).json({ ok: 1, dup: 1 }); return; }
+        await lpush('jam:' + code + ':s', { track, by: who, ts: Date.now() }, 15);
+        res.status(200).json({ ok: 1 }); return;
+      }
+      case 'jam_sq_rm': {
+        const j = code && (await getJ('jam:' + code));
+        if (!j) { res.status(404).json({ error: 'Ruang sudah berakhir' }); return; }
+        if (j.host !== s.e) { res.status(403).json({ error: 'Hanya host yang bisa mengubah' }); return; }
+        const id = clip(b.id, 60), cur = await lrange('jam:' + code + ':s', 15);
+        const keep = cur.filter((x) => !(x && x.track && String(x.track.id) === id));
+        await rd('DEL', 'jam:' + code + ':s');
+        for (const x of keep) await rd('RPUSH', 'jam:' + code + ':s', JSON.stringify(x));
+        if (keep.length) await rd('EXPIRE', 'jam:' + code + ':s', JAMX);
+        res.status(200).json({ ok: 1 }); return;
       }
       case 'jam_end': {
         const j = code && (await getJ('jam:' + code));
-        if (j && j.host === s.e) await rd('DEL', 'jam:' + code);
+        if (j && j.host === s.e) { await rd('DEL', 'jam:' + code); for (const x of [':c', ':s', ':p']) { try { await rd('DEL', 'jam:' + code + x); } catch (e) { /* abaikan */ } } }
         res.status(200).json({ ok: 1 }); return;
       }
       default: res.status(400).json({ error: 'Aksi tidak dikenal' });

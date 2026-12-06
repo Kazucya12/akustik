@@ -4,8 +4,32 @@
 #v>*{animation:none!important}
 /* extra45 sudah punya fade .32s sendiri; dimatikan supaya tidak dua fade bertumpuk (penyebab kedip) */
 #v.x45p{animation:none!important}
-#v.x84pg{animation:x84pg .5s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes x84pg{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+/* v6.8: isi halaman muncul bertahap dari atas ke bawah (bukan sekaligus). Wadah #v tidak dianimasikan; tiap bagian di dalamnya
+   naik pelan dan memudar masuk dengan jeda 65 ms antar bagian (maksimal sekitar 0,6 detik). Hanya saat PINDAH halaman,
+   bukan saat render ulang halaman yang sama. Mode hemat / perangkat lemah / kurangi gerakan: tanpa urutan. */
+#v.x84pg{animation:none!important}
+#v.x84pg>*{animation:x84in .5s cubic-bezier(.22,1,.36,1) both!important}
+#v.x84pg>:nth-child(2){animation-delay:.065s!important}
+#v.x84pg>:nth-child(3){animation-delay:.13s!important}
+#v.x84pg>:nth-child(4){animation-delay:.195s!important}
+#v.x84pg>:nth-child(5){animation-delay:.26s!important}
+#v.x84pg>:nth-child(6){animation-delay:.325s!important}
+#v.x84pg>:nth-child(7){animation-delay:.39s!important}
+#v.x84pg>:nth-child(8){animation-delay:.455s!important}
+#v.x84pg>:nth-child(n+9){animation-delay:.52s!important}
+/* panel (Pengaturan, Antrean, Ruang Dengar, dll): urutan yang sama, hanya saat panel dibuka */
+#sp.x84sp>*{animation:x84in .5s cubic-bezier(.22,1,.36,1) both!important;animation-delay:.12s!important}
+#sp.x84sp>:nth-child(2){animation-delay:.18s!important}
+#sp.x84sp>:nth-child(3){animation-delay:.24s!important}
+#sp.x84sp>:nth-child(4){animation-delay:.3s!important}
+#sp.x84sp>:nth-child(5){animation-delay:.36s!important}
+#sp.x84sp>:nth-child(6){animation-delay:.42s!important}
+#sp.x84sp>:nth-child(n+7){animation-delay:.48s!important}
+@keyframes x84in{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#v.x84pg>*,#sp.x84sp>*{animation:none!important}}
+html.weak #v.x84pg>*,html.weak #sp.x84sp>*,html.eco #v.x84pg>*,html.eco #sp.x84sp>*{animation:none!important}
+html.weak #v.x84pg{animation:x84pg .3s ease both!important}
+@keyframes x84pg{from{opacity:0}to{opacity:1}}
 #v.x84same .rw,#v.x84same .cd,#v.x84same .pcard,#v.x84same .em,#v.x84same .hs>*{animation:none!important}
 #v .rw,.ov .rw{animation-duration:.4s}
 #sp.ov{transition:transform .58s cubic-bezier(.22,1,.36,1),visibility 0s .58s}

@@ -1,45 +1,36 @@
-/* Loopify 5.0 — real player tools: visualizer, lyrics view, queue manager, gestures and in-app widgets. */
+/* Loopify 5.0.4 - alat pemutar menyatu dengan fitur bawaan.
+   Sebelumnya modul ini memasang baris tombol sendiri (Visualizer, Lyrics, Queue, Mini) dan panel sendiri di dalam pemutar,
+   padahal Lirik, Antrean, dan Visualizer sudah punya tempat di pemutar. Akibatnya semuanya dobel dan berbahasa campur.
+   Sekarang: tidak ada baris/panel tambahan. window.Loopify5.open(...) hanya meneruskan ke fitur bawaan, supaya kartu di
+   Loopify Studio tetap berfungsi. Yang tersisa: ketuk dua kali cakram = putar/jeda, geser mini player = ganti lagu. */
 (function(){
  'use strict';
- const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s), core=()=>window.LoopifyCore;
- let panel=null,canvas=null,raf=0,gestureStart=null,lastTap=0,lyricTick=0;
- const css=(node,props)=>Object.keys(props).forEach(k=>node.style[k]=props[k]);
- function state(){return core()?core().state():{track:null,queue:[],index:0,paused:true}};
- function toast(s){if(core())core().toast(s)}
- function ensure(){if(panel)return;panel=document.createElement('section');panel.id='lf5-panel';panel.setAttribute('aria-hidden','true');panel.innerHTML='<div class="lf5-shell"><header class="lf5-head"><div><small>LOOPIFY 5.0 · PLAYER TOOLS</small><h2 id="lf5-title">Now Playing</h2></div><button class="lf5-x" aria-label="Tutup">×</button></header><nav class="lf5-tabs"><button data-tab="visual" class="active">Visualizer</button><button data-tab="lyrics">Lyrics</button><button data-tab="queue">Queue</button><button data-tab="widgets">Widgets</button></nav><div id="lf5-content"></div></div>';
- document.body.appendChild(panel);panel.querySelector('.lf5-x').onclick=close;panel.addEventListener('click',e=>{if(e.target===panel)close()});panel.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>render(b.dataset.tab));
+ const $=s=>document.querySelector(s), core=()=>window.LoopifyCore;
+ const toast=s=>{if(core())core().toast(s)};
+ function open(tab){
+  const c=core(); if(!c)return;
+  if(tab==='queue'){c.openQueue();return}
+  if(tab==='lyrics'){if(!c.current()){toast('Putar lagu dulu untuk melihat lirik');return}c.openLyrics();return}
+  if(tab==='visual'){if(typeof window.goPers93==='function')window.goPers93();return}
+  if(typeof window.goSet==='function')window.goSet();
  }
- function open(tab){ensure();panel.classList.add('on');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render(tab||'visual')}
- function close(){if(!panel)return;panel.classList.remove('on');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';stopVisual()}
- function setTitle(){const s=state(),t=s.track,h=$('#lf5-title');if(h)h.textContent=t?t.title+' · '+t.artist:'Belum ada lagu diputar'}
- function render(tab){ensure();panel.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));setTitle();stopVisual();const c=$('#lf5-content');if(!c)return;
-  if(tab==='visual'){c.innerHTML='<div class="lf5-now"><div class="lf5-cover" id="lf5-cover"></div><div><b id="lf5-song">Putar lagu untuk memulai</b><small id="lf5-artist">Visualizer mengikuti pemutar Loopify</small></div></div><canvas id="lf5-canvas" height="190"></canvas><div class="lf5-visual-note">Visual bergerak halus mengikuti status pemutaran. Analisis frekuensi tersedia saat jalur audio perangkat mendukungnya.</div><div class="lf5-controls"><button data-act="prev">Sebelumnya</button><button data-act="toggle" class="primary">Putar / Jeda</button><button data-act="next">Berikutnya</button></div>';
-   c.querySelector('[data-act=prev]').onclick=()=>core().previous();c.querySelector('[data-act=toggle]').onclick=()=>core().toggle();c.querySelector('[data-act=next]').onclick=()=>core().next();canvas=$('#lf5-canvas');startVisual();
-  }else if(tab==='lyrics'){c.innerHTML='<div class="lf5-lyric-head"><span>LIRIK SEDANG DIPUTAR</span><button id="lf5-full">Layar penuh</button></div><div id="lf5-lyrics" class="lf5-lyrics">Memuat lirik…</div><div class="lf5-controls"><button id="lf5-reload">Muat ulang lirik</button><button id="lf5-edit" class="primary">Tambah / edit lirik</button></div>';
-   $('#lf5-full').onclick=()=>core().openFullLyrics();$('#lf5-edit').onclick=()=>{close();if(typeof window.addLy==='function')window.addLy()};$('#lf5-reload').onclick=()=>{core().retryLyrics();$('#lf5-lyrics').textContent='Mencari lirik…'};drawLyrics(core().lyrics());
-  }else if(tab==='queue'){drawQueue(c)}else drawWidgets(c);
- }
- function drawLyrics(x){const box=$('#lf5-lyrics');if(!box)return;const s=state();if(!s.track){box.textContent='Belum ada lagu diputar.';return}if(!x||!x.text){box.textContent=x&&x.loading?'Mencari lirik…':'Lirik belum tersedia untuk lagu ini.';return}
-  if(x.lines&&x.lines.length){box.innerHTML=x.lines.map((l,i)=>'<button class="lf5-line" data-time="'+Number(l.t||0)+'" data-line="'+i+'">'+escapeHtml(l.s||'♪')+'</button>').join('');box.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>core().seek(+b.dataset.time));return}
-  box.textContent=x.text;
- }
- function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
- function drawQueue(c){const s=state();if(!s.queue.length){c.innerHTML='<div class="lf5-empty">Antrean masih kosong. Tambahkan lagu dari daftar musik.</div>';return}c.innerHTML='<div class="lf5-queue-meta">'+s.queue.length+' lagu dalam antrean · Ketuk lagu untuk memutarnya</div><div class="lf5-queue">'+s.queue.map((t,i)=>'<div class="lf5-qrow '+(i===s.index?'current':'')+'"><button class="lf5-qplay" data-play="'+i+'"><b>'+(i===s.index?'♫':i+1)+'</b><span><strong>'+escapeHtml(t.title)+'</strong><small>'+escapeHtml(t.artist||'')+'</small></span></button><div><button data-up="'+i+'" aria-label="Naikkan">↑</button><button data-down="'+i+'" aria-label="Turunkan">↓</button><button data-remove="'+i+'" aria-label="Hapus">×</button></div></div>').join('')+'</div>';
-  c.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>core().playQueue(+b.dataset.play));c.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>move(+b.dataset.up,-1));c.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>move(+b.dataset.down,1));c.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{core().removeQueue(+b.dataset.remove);drawQueue(c)});
- }
- function move(i,d){const s=state(),j=i+d;if(j<0||j>=s.queue.length)return;const a=s.queue.map(t=>t.id);[a[i],a[j]]=[a[j],a[i]];core().reorderQueue(a);drawQueue($('#lf5-content'))}
- function drawWidgets(c){const s=state(),t=s.track;c.innerHTML='<div class="lf5-widget-preview"><small>MINI PLAYER · PREVIEW</small><div class="lf5-widget-row"><div class="lf5-widget-art">♫</div><div><b>'+(t?escapeHtml(t.title):'Loopify Music')+'</b><small>'+(t?escapeHtml(t.artist):'Putar musik favoritmu')+'</small></div><button id="lf5-wplay">'+(s.playing?'Ⅱ':'▶')+'</button></div><div class="lf5-widget-progress"><i></i></div></div><div class="lf5-widget-grid"><div><b>Lock screen</b><small>Kontrol media lewat Media Session Android bila didukung perangkat</small></div><div><b>Home screen</b><small>Gunakan PWA / Tambahkan ke layar utama untuk akses cepat</small></div><div><b>Gesture</b><small>Geser, ketuk dua kali, dan kontrol mini player</small></div></div><p class="lf5-widget-disclaimer">Widget Android native yang benar-benar tampil di layar utama memerlukan modul Android native. Paket sumber ini menyediakan preview widget di dalam aplikasi dan kontrol media sistem berbasis browser.</p>';
-  $('#lf5-wplay').onclick=()=>core().toggle();
- }
- function startVisual(){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const draw=()=>{if(!canvas||!panel||!panel.classList.contains('on'))return;const w=canvas.clientWidth||320,h=canvas.height,dpr=Math.min(2,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*dpr)){canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(190*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,190);const s=state(),t=s.track;const cover=$('#lf5-cover');if(cover)cover.textContent=t?'♫':'♪';const name=$('#lf5-song'),artist=$('#lf5-artist');if(name)name.textContent=t?t.title:'Putar lagu untuk memulai';if(artist)artist.textContent=t?t.artist:'Visualizer Loopify';let data=null;try{const a=core().analyser();if(a){data=new Uint8Array(a.frequencyBinCount);a.getByteFrequencyData(data)}}catch(e){}
-  const n=48,gap=3,bw=Math.max(2,(w-gap*(n-1))/n);for(let i=0;i<n;i++){let v=data?data[Math.floor(i*data.length/n)]/255:(s.playing?.24+.18*Math.sin(Date.now()/240+i*.42):.035);v=Math.max(.035,v);const bh=8+v*145,x=i*(bw+gap),y=178-bh;ctx.fillStyle='rgba(255,137,105,'+(.42+v*.55)+')';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,Math.min(4,bw/2));else ctx.rect(x,y,bw,bh);ctx.fill()}raf=requestAnimationFrame(draw)};raf=requestAnimationFrame(draw)}
- function stopVisual(){if(raf)cancelAnimationFrame(raf);raf=0;canvas=null}
- function installPlayerTools(){const pl=$('#pl');if(!pl||$('#lf5-tools'))return;const bar=document.createElement('div');bar.id='lf5-tools';bar.innerHTML='<button data-open="visual">〰 Visualizer</button><button data-open="lyrics">♫ Lyrics</button><button data-open="queue">☷ Queue</button><button data-open="widgets">▦ Mini</button>';pl.appendChild(bar);bar.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
-  const disc=pl.querySelector('.disc');if(disc&&!disc.dataset.lf5tap){disc.dataset.lf5tap='1';disc.addEventListener('touchend',()=>{const now=Date.now();if(now-lastTap<330){core().toggle();lastTap=0}else lastTap=now},{passive:true})}
- }
- function gesture(){const mp=$('#mp');if(!mp||mp.dataset.lf5gesture)return;mp.dataset.lf5gesture='1';let start=null;mp.addEventListener('touchstart',e=>{if(!e.touches[0]||e.target.closest('button'))return;start={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});mp.addEventListener('touchend',e=>{if(!start||!e.changedTouches[0])return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>65&&Math.abs(dy)<45){dx<0?core().next():core().previous();toast(dx<0?'Lagu berikutnya':'Lagu sebelumnya')}},{passive:true})}
- function observe(){const pl=$('#pl');if(pl&&pl.classList.contains('on'))installPlayerTools();gesture();if(panel&&panel.classList.contains('on')){setTitle();if(panel.querySelector('[data-tab=lyrics].active')){const x=core().lyrics(),box=$('#lf5-lyrics');if(box&&x.text&&!box.querySelector('.lf5-line')&&box.textContent.indexOf('Mencari lirik')===0)drawLyrics(x);const lines=$$('.lf5-line');if(lines.length&&x.lines){let ix=-1;const tm=state().track?state().track.time:0;for(let i=0;i<x.lines.length;i++)if(x.lines[i].t<=tm+.2)ix=i;lines.forEach((b,i)=>b.classList.toggle('active',i===ix))}}if(panel.querySelector('[data-tab=queue].active')){const ix=state().index;panel.querySelectorAll('[data-play]').forEach(b=>b.parentElement.classList.toggle('current',+b.dataset.play===ix))}}}
- document.addEventListener('click',e=>{if(e.target.closest('#pl'))setTimeout(observe,80)});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});setInterval(observe,650);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVisual()});
- window.Loopify5={open,close,render};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe);else observe();
+ /* bersihkan sisa panel lama bila masih ada di halaman (mis. dari cache) */
+ function cleanup(){['lf5-tools','lf5-panel'].forEach(id=>{const n=document.getElementById(id);if(n)n.remove()});document.body.style.overflow=document.body.style.overflow==='hidden'&&!document.querySelector('.ov.on')?'':document.body.style.overflow}
+ let lastTap=0;
+ document.addEventListener('touchend',e=>{
+  const d=e.target&&e.target.closest&&e.target.closest('#pl .disc');if(!d)return;
+  const now=Date.now();if(now-lastTap<330){if(core())core().toggle();lastTap=0}else lastTap=now;
+ },{passive:true});
+ let st=null;
+ document.addEventListener('touchstart',e=>{
+  const mp=e.target&&e.target.closest&&e.target.closest('#mp');
+  st=mp&&e.touches[0]&&!e.target.closest('button')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+ },{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(!st||!e.changedTouches[0])return;
+  const dx=e.changedTouches[0].clientX-st.x,dy=e.changedTouches[0].clientY-st.y;st=null;
+  if(Math.abs(dx)>65&&Math.abs(dy)<45&&core()){dx<0?core().next():core().previous();toast(dx<0?'Lagu berikutnya':'Lagu sebelumnya')}
+ },{passive:true});
+ window.Loopify5={open,close:function(){},render:open};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cleanup);else cleanup();
 })();

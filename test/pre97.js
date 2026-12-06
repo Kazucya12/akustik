@@ -13,15 +13,17 @@ function mk(over) {
     resolveRec: (t) => { resolved.push(t.id); t.url = 'https://cdn/' + t.id + '.mp3'; return Promise.resolve(true); },
     ytLoad: () => { c._yt = (c._yt || 0) + 1; },
     navigator: { connection: {} }, setInterval: () => 0, clearTimeout, setTimeout,
-    MutationObserver: class { observe() {} }, Promise, Map, WeakSet, Math, isFinite,
+    MutationObserver: class { observe() {} }, Promise, Map, WeakSet, Math, isFinite, Date: { now: () => c._now },
     document: { getElementById: () => null, querySelector: () => null, head: { appendChild: (l) => links.push(l.href) }, createElement: () => ({}) }
   }, over || {});
-  c.cur = c.q[c.qi]; c.window = c; c.window.window = c; c.made = made; c.resolved = resolved; c.links = links;
+  c._now = 0; c.cur = c.q[c.qi]; c.window = c; c.window.window = c; c.made = made; c.resolved = resolved; c.links = links;
   vm.createContext(c); vm.runInContext(src, c); return c;
 }
 (async () => {
-  let c = mk(); c.x97Tick();
-  ok(c.made.length === 1 && c.made[0].preload === 'metadata', 'lagu baru mulai: lagu berikutnya disiapkan ringan (metadata)');
+  let c = mk(); c.x97Tick(); c._now = 3000; c.x97Tick();
+  ok(c.made.length === 0, 'baru 3 detik (mungkin lompat-lompat): belum menyiapkan apa pun');
+  c._now = 9000; c.x97Tick();
+  ok(c.made.length === 1 && c.made[0].preload === 'metadata', 'setelah 8 detik diputar: lagu berikutnya disiapkan ringan (metadata)');
   c = mk(); c.act.currentTime = 170; c.x97Tick();
   ok(c.made.length === 2, '30 detik terakhir: dua lagu ke depan disiapkan');
   ok(c.made[0].preload === 'auto' && c.made[1].preload === 'metadata', 'yang berikutnya dimuat penuh, yang kedua hanya koneksinya');
@@ -33,7 +35,7 @@ function mk(over) {
   ok(c.made.length === 0, 'mode acak: tidak menebak lagu berikutnya');
   c = mk({ rep: 2 }); c.act.currentTime = 170; c.x97Tick();
   ok(c.made.length === 0, 'ulang satu lagu: tidak memuat lagu lain');
-  c = mk(); c.q[3].url = ''; c.q[3].rec = 1; c.qi = 2; c.cur = c.q[2]; c.act.currentTime = 10; c.x97Tick(); await Promise.resolve(); await Promise.resolve();
+  c = mk(); c.q[3].url = ''; c.q[3].rec = 1; c.qi = 2; c.cur = c.q[2]; c.act.currentTime = 10; c.x97Tick(); c._now = 9000; c.x97Tick(); await Promise.resolve(); await Promise.resolve();
   ok(c.resolved.join() === 'd', 'lagu rekomendasi berikutnya dicarikan sumbernya sejak lagu mulai');
   c.x97Tick(); await Promise.resolve();
   ok(c.resolved.length === 1, 'pencarian sumber tidak diulang');

@@ -6,7 +6,9 @@
   function decoratePlayer(){
     const pl=$('#pl'); if(!pl||!pl.classList.contains('on')||!(typeof cur!=='undefined'&&cur))return;
     const disc=pl.querySelector('.disc');
-    if(disc&&!pl.querySelector('.lf-viz')){
+    const fxOn=!!pl.querySelector('#x93vz');
+    if(fxOn){const ov=pl.querySelector('.lf-viz');if(ov)ov.remove()}   /* satu visualizer saja: efek pilihan menggantikan batang bawaan */
+    if(disc&&!fxOn&&!pl.querySelector('.lf-viz')){
       const v=document.createElement('div');v.className='lf-viz'+((typeof act!=='undefined'&&act&&act.paused)?' paused':'');
       v.setAttribute('aria-label','Visualizer musik');v.innerHTML=Array.from({length:25},()=>'<i></i>').join('');
       disc.insertAdjacentElement('afterend',v);

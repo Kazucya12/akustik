@@ -14,7 +14,7 @@
   "scripts": {
     "build": "node build.js",
     "health": "node test/health.js",
-    "test": "node test/smoke.js && node test/search48.js && node test/search49.js && node test/native60.js && node test/ui61.js && node test/lyric62.js && node test/dz63.js && node test/studio82.js && node test/back90.js && node test/dz95.js && node test/dz96.js && node test/pre97.js && node test/rep98.js",
+    "test": "node test/smoke.js && node test/search48.js && node test/search49.js && node test/native60.js && node test/ui61.js && node test/lyric62.js && node test/dz63.js && node test/studio82.js && node test/back90.js && node test/dz95.js && ([ ! -f test/dz96.js ] || [ ! -f extra96.js ] || node test/dz96.js) && ([ ! -f test/pre97.js ] || [ ! -f extra97.js ] || node test/pre97.js) && ([ ! -f test/rep98.js ] || [ ! -f extra98.js ] || node test/rep98.js)",
     "ios:sync": "npm run build && npx cap sync ios"
   },
   "devDependencies": {

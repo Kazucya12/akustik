@@ -1,14 +1,14 @@
 /* Loopify v6.8 - Pra-muat antrean: pindah ke lagu berikutnya lebih cepat.
    1. Lagu berbasis tautan audio (JioSaavn, Deezer, dll): lagu berikutnya mulai dimuat lebih awal (45 detik terakhir, bukan 15)
       dan dua lagu ke depan disiapkan (yang pertama penuh, yang kedua hanya koneksinya).
-   2. Album katalog: begitu halaman album terbuka, dua lagu pertama disiapkan. Saat lagu diputar, lagu berikutnya langsung dicarikan
+   2. Album katalog: begitu halaman album terbuka, dua lagu pertama disiapkan. Setelah lagu diputar 8 detik, lagu berikutnya langsung dicarikan
       sumbernya (tidak menunggu 35 detik terakhir), jadi tidak ada jeda "Mencari versi yang bisa diputar".
    3. YouTube: pemutar YouTube hanya bisa memuat satu video sekaligus, jadi yang dilakukan hanya menyiapkan koneksi (preconnect) dan skrip
       pemutar sejak antrean berisi lagu YouTube, serta mencari sumber lagu berikutnya lebih awal.
    Hemat data: dilewati saat mode hemat data atau jaringan 2G. Untuk membatalkan: hapus extra97.js dari build.js. */
 (function () {
   'use strict';
-  var W = window, WARM = new Map(), RES = new WeakSet(), lastCur = null, ytDone = 0, seenAlb = null;
+  var W = window, WARM = new Map(), RES = new WeakSet(), lastCur = null, ytDone = 0, seenAlb = null, since = 0, done = false;
 
   function slow() { try { var c = navigator.connection; return !!(c && (c.saveData || /(^|slow-)2g/.test(c.effectiveType || ''))); } catch (e) { return false; } }
   function direct(t) { return !!(t && t.url && !t.loc && !t.radio && !t.yt && /^https?:\/\//.test(t.url)); }
@@ -52,12 +52,13 @@
     try {
       if (slow() || typeof cur === 'undefined' || !cur) return;
       ytWarm();
-      if (cur !== lastCur) {                       /* lagu baru mulai: siapkan yang berikutnya sekarang */
-        lastCur = cur;
+      if (cur !== lastCur) { lastCur = cur; since = Date.now(); done = false; }
+      if (!act || act.paused) return;
+      if (!done && Date.now() - since >= 8000) {   /* sudah diputar 8 detik (bukan lompat-lompat): siapkan yang berikutnya */
+        done = true;
         var n1 = ahead(1);
         if (n1) { prep(n1); warm(n1, 'metadata'); }
       }
-      if (!act || act.paused) return;
       var d = act.duration, p = act.currentTime;
       if (isFinite(d) && d > 0 && d - p <= 45) {   /* 45 detik terakhir: muat penuh yang berikutnya, siapkan yang kedua */
         var a = ahead(1), b = ahead(2);

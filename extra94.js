@@ -377,46 +377,104 @@
      ===================================================================== */
   function clean(t) { var o = { id: t.id, title: t.title, artist: t.artist, img: t.img }; if (t.yt) { o.yt = 1; o.vid = t.vid; } else o.url = t.url; return o; }
   W.x19Q = function () { try { return q.slice(qi + 1, qi + 11).filter(function (t) { return t && !t.loc && !t.radio && (t.yt ? t.vid : t.url); }).map(clean); } catch (e) { return undefined; } };
-  var RM = { data: null, t: null, res: [], sq: '', busy: false };
+  var RM = { data: null, t: null, res: [], tab: 'q', seen: -1, bad: 0 };
   function jm() { return W.x19State ? W.x19State() : null; }
   function rapi(b) { return W.x19Api ? W.x19Api(b) : Promise.reject({ status: 401 }); }
-  W.goRoom93 = function () { rbP = isPlO(); roomR(true); startPoll(); };
-  function startPoll() { clearInterval(RM.t); RM.t = setInterval(poll, 3000); poll(); }
+  /* Ruang dianggap terlihat hanya bila panel #sp sedang terbuka DAN isinya halaman Ruang Dengar.
+     Dulu poll() terus berjalan walau panel sudah ditutup (isi #x93room tetap ada di DOM), lalu memanggil
+     roomR(true) yang memaksa panel terbuka lagi di atas menu lain. Itu penyebab "kembali terus ke Ruang Dengar". */
+  function visible() { var sp = $1('#sp'); return !!(sp && sp.classList.contains('on') && sp.querySelector('#x93room')); }
+  function stopPoll() { clearInterval(RM.t); RM.t = null; }
+  function syncBar() { try { var v = visible(); D.documentElement.classList.toggle('x95in', v); if (!v) stopPoll(); } catch (e) {} }
+  try { var spE = $1('#sp'); if (spE) new MutationObserver(syncBar).observe(spE, { attributes: true, attributeFilter: ['class'], childList: true }); } catch (e) {}
+  W.goRoom93 = function () { rbP = isPlO(); RM.bad = 0; roomR(true); startPoll(); };
+  function startPoll() { stopPoll(); RM.t = setInterval(poll, 3000); poll(); }
   function poll() {
-    if (!$1('#x93room')) { clearInterval(RM.t); return; }
-    var J = jm(); if (!J) { RM.data = null; roomR(true); return; }
-    rapi({ action: 'jam_get', code: J.code }).then(function (d) { RM.data = d; roomR(false); }).catch(function (e) { if (e && (e.status === 404 || e.status === 401)) { RM.data = null; roomR(true); } });
+    if (!visible()) { stopPoll(); return; }
+    var J = jm(); if (!J) { RM.data = null; return; }
+    rapi({ action: 'jam_get', code: J.code }).then(function (d) {
+      if (!visible() || jm() !== J) return;
+      RM.bad = 0; RM.data = d; roomR(false);
+    }).catch(function (e) {
+      if (!visible() || jm() !== J) return;
+      if (e && (e.status === 404 || e.status === 401) && ++RM.bad >= 2) {
+        stopPoll(); RM.data = null;
+        try { if (W.x19End) W.x19End(); } catch (x) {}
+        toast('Ruang sudah berakhir'); roomR(true);
+      }
+    });
   }
+  function ini(n) { return E(String(n || '?').trim().charAt(0).toUpperCase() || '?'); }
+  function hid(t) { return RM.tab === t ? '' : ' hidden'; }
   function roomR(full) {
+    /* render ulang penuh hanya atas permintaan pengguna; render rutin tidak pernah membuka panel sendiri */
+    if (!full && !visible()) return;
     var J = jm(), d = RM.data, auth = W.x19Auth && W.x19Auth();
-    if (full || !$1('#x93room')) {
+    if (full) {
       var body;
       if (!auth) body = '<p class="x93n">Masuk dulu di tab Profil untuk memakai Ruang Dengar.</p>';
-      else if (!J) body = '<div class="x93row"><button class="btn" onclick="x93rStart()">🎧 Mulai Ruang (jadi host)</button><button class="btn g" onclick="x93rJoin()">Gabung dengan kode</button></div><p class="x93n">Host memilih lagu dan antrean, anggota mengikuti lagu yang sama, dan semua bisa mengobrol. Ruang berakhir saat host keluar. Putar lagu online dulu sebelum memulai.</p>';
-      else body = '<div class="x93card dj"><div><small>Kode ruang</small><b>' + E(J.code) + '</b></div><button class="btn g" onclick="x19Jam()">Tautan / Keluar</button></div>' +
-        '<div id="x93rm"></div><div class="sec"><h3>Antrean bersama</h3></div><div id="x93rq"></div><div class="sec"><h3>Usulan lagu</h3></div><div id="x93rs"></div>' +
-        '<div class="x93row"><input class="in" id="x93rin" placeholder="Cari lagu untuk diusulkan" onkeydown="if(event.key===\'Enter\')x93rFind()"><button class="btn g" onclick="x93rFind()">Cari</button></div><div id="x93rr"></div>' +
-        '<div class="sec"><h3>Obrolan</h3></div><div id="x93rc" class="x93chat"></div>' +
-        '<div class="x93row"><input class="in" id="x93rt" maxlength="200" placeholder="Tulis pesan" onkeydown="if(event.key===\'Enter\')x93rSay()"><button class="btn" onclick="x93rSay()">Kirim</button></div>';
-      sub(shd('Ruang Dengar') + '<div class="x93hero" id="x93room"><i>👥</i><b>Ruang Dengar</b><small>' + (J ? (J.role === 'host' ? 'Kamu host' : 'Kamu tamu') + ' · dengar bareng teman' : 'Dengar musik bareng teman') + '</small></div>' + body);
+      else if (!J) {
+        RM.seen = -1; RM.tab = 'q';
+        body = '<div class="x93hero" id="x93room"><i>👥</i><b>Dengar bareng teman</b><small>Satu lagu, satu antrean, bisa ngobrol sambil dengar.</small></div>' +
+          '<div class="x93row"><button class="btn" onclick="x93rStart()">🎧 Buat ruang</button><button class="btn g" onclick="x93rJoin()">Gabung dengan kode</button></div>' +
+          '<div class="x95how"><div><b>1</b><span>Putar lagu online dulu (bukan file dari perangkat)</span></div><div><b>2</b><span>Buat ruang, lalu bagikan kode atau tautan ke temanmu</span></div><div><b>3</b><span>Host mengatur lagu dan antrean, tamu ikut dan bisa mengusulkan lagu</span></div></div><p class="x93n">Ruang berakhir saat host keluar.</p>';
+      } else {
+        body = '<div class="x95top" id="x93room"><button type="button" class="x95code" onclick="x93rCopy()"><small>Kode ruang · ketuk untuk salin</small><b>' + E(J.code) + '</b><em>' + (J.role === 'host' ? 'Kamu host' : 'Kamu tamu') + '</em></button>' +
+          '<div class="x95acts"><button type="button" onclick="x93rShare()">🔗 Bagikan</button><button type="button" class="out" onclick="x93rLeave()">Keluar</button></div></div>' +
+          '<div id="x93rm"></div>' +
+          '<div class="x95tabs">' + [['q', 'Antrean'], ['s', 'Usulan'], ['c', 'Obrolan']].map(function (a) { return '<button type="button" data-t="' + a[0] + '" class="' + (RM.tab === a[0] ? 'on' : '') + '" onclick="x93rTab(\'' + a[0] + '\')">' + a[1] + '<i data-b="' + a[0] + '"></i></button>'; }).join('') + '</div>' +
+          '<div class="x95pn" data-p="q"' + hid('q') + '><div id="x93rq"></div></div>' +
+          '<div class="x95pn" data-p="s"' + hid('s') + '><div id="x93rs"></div>' +
+          '<div class="x95find"><input class="in" id="x93rin" placeholder="Cari lagu untuk diusulkan" enterkeyhint="search" onkeydown="if(event.key===\'Enter\')x93rFind()"><button class="btn g" onclick="x93rFind()">Cari</button></div><div id="x93rr"></div></div>' +
+          '<div class="x95pn x95chatp" data-p="c"' + hid('c') + '><div id="x93rc" class="x93chat"></div>' +
+          '<div class="x95send"><input class="in" id="x93rt" maxlength="200" placeholder="Tulis pesan" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')x93rSay()"><button class="btn" onclick="x93rSay()">Kirim</button></div></div>';
+      }
+      sub(shd('Ruang Dengar') + body); syncBar();
     }
-    if (!J || !d) return;
+    if (!J || !d || !$1('#x93rm')) return;
     var host = J.role === 'host';
     var set = function (id, h) { var e = $1(id); if (e && e.getAttribute('data-h') !== h) { e.innerHTML = h; e.setAttribute('data-h', h); } };
-    set('#x93rm', '<div class="x93mem">' + (d.mem || []).map(function (n) { return '<span>' + E(n) + (n === d.host ? ' 👑' : '') + '</span>'; }).join('') + '</div>' + (d.track ? '<div class="x93np"><i>▶</i><span>' + E(d.track.title) + '<small>' + E(d.track.artist) + '</small></span></div>' : ''));
-    set('#x93rq', (d.queue || []).length ? '<div class="x93nx">' + d.queue.map(function (t, i) { return '<div><em>' + (i + 1) + '</em><span>' + E(t.title) + '<small>' + E(t.artist) + '</small></span></div>'; }).join('') + '</div>' : '<p class="x93n">' + (host ? 'Antrean kamu akan tampil di sini untuk semua anggota.' : 'Belum ada antrean dari host.') + '</p>');
-    set('#x93rs', (d.sq || []).length ? '<div class="x93nx">' + d.sq.map(function (x, i) { return '<div><em>＋</em><span>' + E(x.track.title) + '<small>diusulkan ' + E(x.by) + '</small></span>' + (host ? '<button class="x93mini" onclick="x93rAcc(' + i + ')">Masuk antrean</button><button class="x93mini" onclick="x93rRm(' + i + ')">✕</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="x93n">Belum ada usulan.</p>');
+    set('#x93rm', '<div class="x95mem">' + (d.mem || []).map(function (n) { return '<span><u>' + ini(n) + '</u>' + E(n) + (n === d.host ? ' 👑' : '') + '</span>'; }).join('') + '</div>' +
+      (d.track ? '<div class="x95np"><div class="x95eq"><s></s><s></s><s></s></div><div><small>Sedang diputar' + (host ? '' : ' · mengikuti host') + '</small><b>' + E(d.track.title) + '</b><span>' + E(d.track.artist) + '</span></div></div>' : '<p class="x93n">Belum ada lagu yang diputar.</p>'));
+    set('#x93rq', (d.queue || []).length ? '<div class="x93nx">' + d.queue.map(function (t, i) { return '<div><em>' + (i + 1) + '</em><span>' + E(t.title) + '<small>' + E(t.artist) + '</small></span></div>'; }).join('') + '</div>' : '<p class="x93n">' + (host ? 'Antreanmu akan tampil di sini untuk semua anggota. Tambahkan lagu lewat tab Usulan.' : 'Belum ada antrean dari host.') + '</p>');
+    set('#x93rs', (d.sq || []).length ? '<div class="x93nx">' + d.sq.map(function (x, i) { return '<div><em>＋</em><span>' + E(x.track.title) + '<small>diusulkan ' + E(x.by) + '</small></span>' + (host ? '<button class="x93mini" onclick="x93rAcc(' + i + ')">Masuk antrean</button><button class="x93mini" onclick="x93rRm(' + i + ')">✕</button>' : '') + '</div>'; }).join('') + '</div>' : '<p class="x93n">' + (host ? 'Belum ada usulan dari tamu. Kamu juga bisa mencari lagu di bawah.' : 'Belum ada usulan. Cari lagu di bawah untuk diusulkan ke host.') + '</p>');
     var ch = $1('#x93rc');
     if (ch) {
-      var h = (d.chat || []).map(function (m) { return '<div class="' + (m.h ? 'h' : '') + '"><b>' + E(m.n) + (m.h ? ' 👑' : '') + '</b> ' + E(m.t) + '</div>'; }).join('') || '<p class="x93n">Belum ada pesan. Sapa temanmu.</p>';
-      if (ch.getAttribute('data-h') !== h) { var bot = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40; ch.innerHTML = h; ch.setAttribute('data-h', h); if (bot) ch.scrollTop = ch.scrollHeight; }
+      var me = ''; try { me = (cfg && cfg.name) || ''; } catch (e) {}
+      var h = (d.chat || []).map(function (m) { var mine = (d.isHost && m.h) || (me && m.n === me); return '<div class="x95m' + (mine ? ' me' : '') + (m.h ? ' h' : '') + '"><b>' + E(m.n) + (m.h ? ' 👑' : '') + '</b><span>' + E(m.t) + '</span></div>'; }).join('') || '<p class="x93n">Belum ada pesan. Sapa temanmu.</p>';
+      if (ch.getAttribute('data-h') !== h) { var bot = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 60; ch.innerHTML = h; ch.setAttribute('data-h', h); if (bot) ch.scrollTop = ch.scrollHeight; }
     }
+    var nc = (d.chat || []).length; if (RM.seen < 0 || RM.tab === 'c') RM.seen = nc;
+    var bd = function (k, n) { var e = $1('#sp .x95tabs i[data-b="' + k + '"]'); if (e) e.textContent = n > 0 ? String(n) : ''; };
+    bd('q', (d.queue || []).length); bd('s', (d.sq || []).length); bd('c', RM.tab === 'c' ? 0 : nc - RM.seen);
   }
-  W.x93rStart = function () { if (!cur || cur.loc) { uiPick('Putar lagu online dulu (bukan file dari perangkat), lalu mulai Ruang.', ['OK']); return; } W.x19Jam(); setTimeout(function () { roomR(true); startPoll(); }, 1800); };
-  W.x93rJoin = async function () { var c = ((await uiPrompt('Masukkan kode ruang 6 huruf.', '', { title: 'Gabung Ruang', max: 6 })) || '').trim().toUpperCase(); if (c && W.x19Join) { W.x19Join(c); setTimeout(function () { roomR(true); startPoll(); }, 1800); } };
+  W.x93rTab = function (t) {
+    RM.tab = t;
+    var s = $1('#sp'); if (!s) return;
+    [].forEach.call(s.querySelectorAll('.x95tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    [].forEach.call(s.querySelectorAll('.x95pn'), function (p) { p.hidden = p.getAttribute('data-p') !== t; });
+    if (t === 'c') { var d = RM.data; RM.seen = d && d.chat ? d.chat.length : 0; var bd = s.querySelector('.x95tabs i[data-b="c"]'); if (bd) bd.textContent = ''; var ch = $1('#x93rc'); if (ch) ch.scrollTop = ch.scrollHeight; }
+  };
+  W.x93rCopy = function () { var J = jm(); if (!J) return; try { navigator.clipboard.writeText(J.code).then(function () { toast('Kode disalin'); }, function () { toast('Kode: ' + J.code); }); } catch (e) { toast('Kode: ' + J.code); } };
+  W.x93rShare = function () { if (W.x19Share) W.x19Share(); };
+  W.x93rLeave = async function () {
+    var J = jm(); if (!J) return;
+    var k = await uiPick(J.role === 'host' ? 'Keluar? Ruang berakhir untuk semua anggota.' : 'Keluar dari ruang ini?', ['Keluar', 'Batal']);
+    if (k !== 0) return;
+    stopPoll(); RM.data = null; if (W.x19End) W.x19End(); if (visible()) roomR(true);
+  };
+  W.x93rStart = function () {
+    if (!cur || cur.loc) { uiPick('Putar lagu online dulu (bukan file dari perangkat), lalu buat ruang.', ['OK']); return; }
+    if (!W.x19Start) return;
+    W.x19Start().then(function (ok) { if (ok && visible()) { RM.data = null; RM.bad = 0; roomR(true); startPoll(); } });
+  };
+  W.x93rJoin = async function () {
+    var c = ((await uiPrompt('Masukkan kode ruang 6 huruf.', '', { title: 'Gabung Ruang', max: 6 })) || '').trim().toUpperCase();
+    if (c && W.x19Join) Promise.resolve(W.x19Join(c)).then(function (ok) { if (ok && visible()) { RM.data = null; RM.bad = 0; roomR(true); startPoll(); } });
+  };
   W.x93rSay = function () {
     var i = $1('#x93rt'), J = jm(); if (!i || !J) return; var t = i.value.trim(); if (!t) return; i.value = '';
-    rapi({ action: 'jam_say', code: J.code, text: t }).then(poll).catch(function (e) { toast(e && e.msg ? e.msg : 'Pesan gagal terkirim'); });
+    rapi({ action: 'jam_say', code: J.code, text: t }).then(function () { RM.seen = -1; return poll(); }).catch(function (e) { i.value = t; toast(e && e.msg ? e.msg : 'Pesan gagal terkirim'); });
   };
   W.x93rFind = function () {
     var i = $1('#x93rin'); if (!i || !i.value.trim()) return; var el = $1('#x93rr'); if (el) el.innerHTML = '<p class="x93n">Mencari…</p>';

@@ -72,10 +72,20 @@
   function guestTick(){if(!J)return;api({action:'jam_get',code:J.code}).then(apply).catch(function(e){if(e&&(e.status==404||e.status==401))x19End()})}
   function jamJoin(c){
     x19End();
-    api({action:'jam_get',code:c}).then(function(s){J={role:'guest',code:c};J.t=setInterval(guestTick,3000);bar();apply(s)}).catch(function(e){err(e&&e.status==404?{msg:'Kode Jam tidak ditemukan atau sudah berakhir.'}:e)});
+    return api({action:'jam_get',code:c}).then(function(s){J={role:'guest',code:c};J.t=setInterval(guestTick,3000);bar();apply(s);return 1}).catch(function(e){err(e&&e.status==404?{msg:'Kode Jam tidak ditemukan atau sudah berakhir.'}:e);return 0});
   }
   /* v6.4: dipakai halaman Ruang Dengar (extra93.js) */
   window.x19State=function(){return J};window.x19Api=api;window.x19Local=toLocal;window.x19Join=jamJoin;window.x19Auth=auth;
+  /* v6.7: dipakai Ruang Dengar - mulai host langsung (tanpa menu pilihan lagi) dan bagikan tautan */
+  window.x19Start=function(){
+    if(!auth()){need();return Promise.resolve(0)}
+    if(J)return Promise.resolve(1);
+    if(!cur||cur.loc){note('Putar lagu online dulu (bukan file dari perangkat), lalu mulai Jam.');return Promise.resolve(0)}
+    return api({action:'jam_start',track:clean(cur),pos:pos(),playing:cur.yt?true:!act.paused}).then(function(d){
+      J={role:'host',code:d.code};J.t=setInterval(hostTick,3000);bar();share('Kirim tautan atau kode ini ke temanmu. Jam berakhir kalau kamu keluar.','jam',d.code);return 1;
+    }).catch(function(e){err(e);return 0});
+  };
+  window.x19Share=function(){if(J)share('Kirim tautan ini ke temanmu.','jam',J.code)};
   window.x19Jam=async function(){
     var k=await uiPick('Jam · dengar bareng',J?['Salin tautan Jam','Keluar dari Jam']:['Mulai Jam (jadi host)','Gabung dengan kode']);if(k==null)return;
     if(!auth())return need();

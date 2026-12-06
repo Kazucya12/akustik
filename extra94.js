@@ -205,6 +205,9 @@
     pl.classList.toggle('x93hasbg', !!BG);
     pl.style.setProperty('--x93b', (P.bd == null ? 14 : P.bd) + 'px'); pl.style.setProperty('--x93d', ((P.dm == null ? 55 : P.dm) / 100));
     if (P.vz && P.vz !== 'off' && !cfg.eco && !$1('#x93vz', pl)) pl.insertAdjacentHTML('afterbegin', '<canvas id="x93vz" class="x93vz"></canvas>');
+    var fx = $1('#x93vz', pl), lv = $1('.lf-viz', pl);
+    if (P.vz === 'off' && fx) fx.remove();   // satu visualizer saja
+    else if (fx && lv) lv.remove();
     vzStart();
   }
   var _rp = rp;

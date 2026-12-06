@@ -18,8 +18,18 @@
     if(el&&!same){
       void el.offsetWidth;
       el.classList.add('x84pg');
-      clearTimeout(t);t=setTimeout(function(){el.classList.remove('x84pg')},650);
+      clearTimeout(t);t=setTimeout(function(){el.classList.remove('x84pg')},1300);
     }
     return r;
   };
+  /* urutan muncul isi panel (#sp): hanya saat panel baru dibuka */
+  try{
+    var sp=document.getElementById('sp'),was=sp&&sp.classList.contains('on'),st=0;
+    if(sp&&window.MutationObserver)new MutationObserver(function(){
+      var on=sp.classList.contains('on');
+      if(on&&!was){sp.classList.add('x84sp');clearTimeout(st);st=setTimeout(function(){sp.classList.remove('x84sp')},1200)}
+      if(!on)sp.classList.remove('x84sp');
+      was=on;
+    }).observe(sp,{attributes:true,attributeFilter:['class']});
+  }catch(e){}
 })();

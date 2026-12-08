@@ -190,6 +190,7 @@
     c.save(); c.textAlign = 'left'; c.font = '500 36px sans-serif'; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(t, 80, h - 150); c.restore();
   };
   W.x93agg = agg;
+  W.x93genre = genreOf;
 
   /* ---------- DJ Mode Pro ---------- */
   var pn = null;

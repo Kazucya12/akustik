@@ -2322,6 +2322,52 @@ jobs:
                       });
                   }
 
+                  /** Simpan video (base64) ke Galeri (Movies/Loopify) lalu buka menu Bagikan. Dipakai Live Poster. */
+                  @JavascriptInterface
+                  public void shareVideo(final String b64, final String name, final String mime) {
+                      new Thread(new Runnable() {
+                          @Override
+                          public void run() {
+                              try {
+                                  if (Build.VERSION.SDK_INT < 29) {
+                                      runOnUiThread(new Runnable() { public void run() {
+                                          android.widget.Toast.makeText(MainActivity.this, "Simpan video butuh Android 10 ke atas", android.widget.Toast.LENGTH_LONG).show();
+                                      } });
+                                      return;
+                                  }
+                                  byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                                  String fn = (name == null || name.isEmpty()) ? "loopify-live-poster.mp4" : name;
+                                  final String mt = (mime == null || mime.isEmpty()) ? "video/mp4" : mime;
+                                  android.content.ContentValues v = new android.content.ContentValues();
+                                  v.put(MediaStore.Video.Media.DISPLAY_NAME, fn);
+                                  v.put(MediaStore.Video.Media.MIME_TYPE, mt);
+                                  v.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Loopify");
+                                  v.put(MediaStore.Video.Media.IS_PENDING, 1);
+                                  final Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                                  if (uri == null) throw new java.io.IOException("insert");
+                                  java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                                  os.write(data);
+                                  os.close();
+                                  v.clear();
+                                  v.put(MediaStore.Video.Media.IS_PENDING, 0);
+                                  getContentResolver().update(uri, v, null, null);
+                                  runOnUiThread(new Runnable() { public void run() {
+                                      android.widget.Toast.makeText(MainActivity.this, "Tersimpan di Galeri (Movies/Loopify)", android.widget.Toast.LENGTH_SHORT).show();
+                                      Intent send = new Intent(Intent.ACTION_SEND);
+                                      send.setType(mt);
+                                      send.putExtra(Intent.EXTRA_STREAM, uri);
+                                      send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                      startActivity(Intent.createChooser(send, "Bagikan"));
+                                  } });
+                              } catch (final Exception e) {
+                                  runOnUiThread(new Runnable() { public void run() {
+                                      android.widget.Toast.makeText(MainActivity.this, "Gagal menyimpan video: " + e.getClass().getSimpleName(), android.widget.Toast.LENGTH_LONG).show();
+                                  } });
+                              }
+                          }
+                      }).start();
+                  }
+
                   /** Versi APK terpasang: "kode|nama". */
                   /** True = isi aplikasi dibundel di APK (pembaruan hanya lewat APK, tanpa muat ulang halaman). */
                   @JavascriptInterface

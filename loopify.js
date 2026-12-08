@@ -5677,7 +5677,10 @@ try{
   st.textContent+='.x34cv{flex:none;display:block;height:58vh;width:auto;max-width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;touch-action:none;margin:6px auto}.x34c .btn{width:auto}#sp input[type=range]{width:100%;accent-color:var(--p2);margin:4px 0 10px}.x34c .btn.g{opacity:.9}';
   document.head.appendChild(st);
   var K={photo:null,purl:'',sel:[],style:'gelap',L:[],free:false};
-  var A={on:true,mode:'dinamis',D:6,rec:false,t:0,t0:0},LT=null;
+  var A={on:true,mode:'dinamis',D:6,rec:false,t:0,t0:0},LT=null,X={file:null,blob:null,ext:'',sig:''};
+  /* tanda posisi kolase: hasil rekaman hanya dipakai bila kolase belum diubah sejak direkam */
+  function sig(){try{return E.items.map(function(it){return [it.k,it.n,Math.round(it.cx),Math.round(it.cy),Math.round(it.r),Math.round(it.s*100)].join(',')}).join('|')+'|'+A.mode+'|'+(K.free?1:0)}catch(e){return ''}}
+  function recOk(){return !!(X.file&&X.sig===sig())}
   var PR={lembut:{zoom:.05,fx:10,fy:14,fr:.8,fs:.012,sweep:0,part:8},dinamis:{zoom:.09,fx:22,fy:30,fr:2,fs:.03,sweep:1,part:14},sinematik:{zoom:.16,fx:14,fy:20,fr:1.2,fs:.02,sweep:1,part:20}};
   function cands(){var a=[cur].concat(hist.map(rs),favs.map(rs),sg()),seen={},o=[];
     a.forEach(function(t){if(t&&!t.radio&&!seen[t.id]){seen[t.id]=1;o.push(t)}});return o.slice(0,40)}
@@ -5788,6 +5791,7 @@ try{
     $e('x34lv').textContent=A.on?'⏸ Live Poster: Nyala':'▶ Live Poster: Mati';$e('x34lv').className='btn'+(A.on?'':' g');
     ['lembut','dinamis','sinematik'].forEach(function(m){$e('x34g-'+m).className='btn'+(A.mode==m?'':' g')});
     $e('x34md').style.display=A.on?'':'none';
+    var ok=recOk();$e('x34mv').textContent=ok?'💾 Simpan / Bagikan Live Poster ('+X.ext.toUpperCase()+')':'🎞 Rekam Live Poster (MP4 / WebM)';$e('x34rr').style.display=ok?'':'none';
     $e('x34ht').textContent=K.free?'':'Latar penuh: foto jadi latar di belakang semua lagu. Pilih "Foto bebas" supaya foto bisa digeser dan ditaruh di depan lagu.';
     var h='';for(var i=E.items.length-1;i>=0;i--){var it=E.items[i];h+='<button class="btn'+(it===s?'':' g')+'" onclick="x34L('+i+')">'+lbl(it)+'</button>'}
     $e('x34ly').innerHTML=h;
@@ -5801,7 +5805,7 @@ try{
   function mv(sel,d){var i=E.items.indexOf(sel),j=i+d;if(i<0||j<0||j>=E.items.length)return;var t=E.items[i];E.items[i]=E.items[j];E.items[j]=t}
   window.x34L=function(i){E.sel=E.items[i]||null;sync();draw()};
   function showEditor(){
-    E.sel=null;
+    E.sel=null;X.file=null;X.blob=null;
     sub(shd('Atur kolase')+'<canvas id="x34cv" class="x34cv" width="540" height="960"></canvas>'
       +'<div class="x34h">Foto</div><div class="x34c"><button class="btn" id="x34m0">🖼 Latar penuh</button><button class="btn g" id="x34m1">🧩 Foto bebas</button></div><div class="x34h" id="x34ht"></div>'
       +'<div class="x34h">Lapisan: ketuk di gambar atau pilih di sini, lalu seret untuk memindah</div><div class="x34c" id="x34ly"></div>'
@@ -5810,7 +5814,7 @@ try{
       +'<div class="x34c"><button class="btn g" id="x34up">⬆ Maju</button><button class="btn g" id="x34dn">⬇ Mundur</button><button class="btn g" id="x34rs">↺ Reset semua</button></div>'
       +'<div class="x34c" id="x34fz"><button class="btn g" id="x34pf">📷 Foto di depan lagu</button><button class="btn g" id="x34pb">📷 Foto di belakang lagu</button></div>'
       +'<div class="x34h">Live Poster: posternya bergerak seperti Live Photo</div><div class="x34c"><button class="btn" id="x34lv"></button></div><div class="x34c" id="x34md"><button class="btn" id="x34g-lembut">🌿 Lembut</button><button class="btn" id="x34g-dinamis">⚡ Dinamis</button><button class="btn" id="x34g-sinematik">🎬 Sinematik</button></div>'
-      +'<button class="btn" style="margin-top:14px" id="x34go">✨ Simpan jadi gambar</button><button class="btn" style="margin-top:8px" id="x34mv">🎞 Simpan Live Poster (MP4 / WebM)</button><button class="btn g" style="margin-top:8px" onclick="goKolase34()">← Ganti foto / lagu</button>');
+      +'<button class="btn" style="margin-top:14px" id="x34go">✨ Simpan jadi gambar</button><button class="btn" style="margin-top:8px" id="x34mv">🎞 Rekam Live Poster (MP4 / WebM)</button><button class="btn g" style="margin-top:8px;display:none" id="x34rr">🔁 Rekam ulang</button><button class="btn g" style="margin-top:8px" onclick="goKolase34()">← Ganti foto / lagu</button>');
     var cv=$e('x34cv');
     function pt(e){var b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
     cv.onpointerdown=function(e){var p=pt(e),h=hit(p.x,p.y);if(h){E.sel=h;drag={dx:h.cx-p.x,dy:h.cy-p.y};try{cv.setPointerCapture(e.pointerId)}catch(x){}}else{E.sel=null;drag=null}sync();draw();e.preventDefault()};
@@ -5824,7 +5828,7 @@ try{
     $e('x34rs').onclick=function(){E.items.forEach(function(it){it.cx=it.d0.cx;it.cy=it.d0.cy;it.r=it.d0.r;it.s=it.d0.s});sync();draw()};
     $e('x34pf').onclick=function(){var i=E.items.indexOf(E.photo);if(i>=0){E.items.splice(i,1);E.items.push(E.photo);E.sel=E.photo;sync();draw()}};
     $e('x34pb').onclick=function(){var i=E.items.indexOf(E.photo);if(i>=0){E.items.splice(i,1);E.items.unshift(E.photo);E.sel=E.photo;sync();draw()}};
-    $e('x34go').onclick=finish;$e('x34mv').onclick=function(){x34motion()};
+    $e('x34go').onclick=finish;$e('x34mv').onclick=function(){if(recOk())x34save();else x34motion()};$e('x34rr').onclick=function(){X.file=null;X.blob=null;sync();x34motion()};
     $e('x34lv').onclick=function(){A.on=!A.on;if(A.on)A.t0=performance.now();sync();draw()};
     ['lembut','dinamis','sinematik'].forEach(function(m){$e('x34g-'+m).onclick=function(){A.mode=m;A.on=true;A.t0=performance.now();sync();draw()}});
     A.t0=performance.now();sync();draw()}
@@ -5847,10 +5851,10 @@ try{
     rec.onstop=function(){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
       var type=(rec.mimeType||mime||'video/webm').split(';')[0],ext=/mp4/.test(type)?'mp4':'webm',blob=new Blob(parts,{type:type}),file=new File([blob],'loopify-live-poster.'+ext,{type:type});
       E.sel=sel;bye();
-      if(!blob.size){toast('Hasil kosong, coba lagi');return}
-      if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Loopify Live Poster'}).catch(function(){});
-      else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
-      toast('Live Poster '+ext.toUpperCase()+' selesai')};
+      if(!blob.size){toast('Hasil kosong, coba lagi');if($e('x34mv'))sync();return}
+      /* share/unduh butuh ketukan pengguna (izin hangus ~5 dtk, rekaman 6 dtk), jadi disimpan dulu dan dikirim lewat tombol */
+      X.file=file;X.blob=blob;X.ext=ext;X.sig=sig();if($e('x34mv'))sync();
+      toast('Rekaman selesai. Ketuk "Simpan / Bagikan"')};
     function frame(){var el=(performance.now()-t0)/1000;
       if(el>=A.D){if(!fin&&rec.state==='recording'){fin=1;rec.stop()}return}
       c.setTransform(RW/W,0,0,RH/H,0,0);c.clearRect(0,0,W,H);paint(c,0,el);
@@ -5858,6 +5862,15 @@ try{
       requestAnimationFrame(frame)}
     try{rec.start(250)}catch(e){bye();E.sel=sel;toast('Gagal memulai perekaman');return}
     t0=performance.now();requestAnimationFrame(frame)};
+
+  window.x34save=function(){
+    if(!recOk()){X.file=null;X.blob=null;if($e('x34mv'))sync();toast('Kolase berubah, rekam ulang dulu');return}
+    var f=X.file,b=X.blob,ex=X.ext;
+    function dl(){try{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000);toast('Live Poster '+ex.toUpperCase()+' diunduh')}catch(e){toast('Gagal menyimpan video')}}
+    var can=false;try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+    if(can){var p;try{p=navigator.share({files:[f],title:'Loopify Live Poster'})}catch(e){dl();return}
+      if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;dl()})}
+    else dl()};
 
   function finish(){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),sv=E.sel;E.sel=null;paint(c,0,null);E.sel=sv;
@@ -6253,7 +6266,12 @@ try{
     function b64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||'');ok(s.slice(s.indexOf(',')+1))};r.onerror=no;r.readAsDataURL(f)})}
     navigator.canShare=function(d){return !!(d&&d.files&&d.files.length)};
     navigator.share=function(d){d=d||{};
-      if(d.files&&d.files.length){var f=d.files[0];return b64(f).then(function(x){N.shareImg(x,f.name||'loopify.png',f.type||'image/png')})}
+      if(d.files&&d.files.length){var f=d.files[0];
+        /* video (Live Poster) lewat shareVideo; shareImg hanya untuk gambar (MediaStore.Images menolak video) */
+        if(/^video\//.test(f.type||'')){return b64(f).then(function(x){
+          if(N.shareVideo)N.shareVideo(x,f.name||'loopify.mp4',f.type||'video/mp4');
+          else if(typeof toast==='function')toast('Simpan video butuh APK Loopify versi terbaru')})}
+        return b64(f).then(function(x){N.shareImg(x,f.name||'loopify.png',f.type||'image/png')})}
       var t=[d.title,d.text,d.url].filter(Boolean).join('\n');if(N.shareText)N.shareText(t);return Promise.resolve()};
     /* tautan unduhan blob (a[download]) → simpan ke Galeri bila berupa gambar */
     document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');
@@ -6261,6 +6279,7 @@ try{
       e.preventDefault();e.stopPropagation();
       fetch(a.href).then(function(r){return r.blob()}).then(function(bl){
         if(/^image\//.test(bl.type))return b64(bl).then(function(x){N.shareImg(x,a.download||'loopify.png',bl.type)});
+        if(/^video\//.test(bl.type)&&N.shareVideo)return b64(bl).then(function(x){N.shareVideo(x,a.download||'loopify.mp4',bl.type)});
         if(typeof toast==='function')toast('Unduhan file belum didukung di aplikasi')}).catch(function(){})},true);
   }catch(e){}
 })();

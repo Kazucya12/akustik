@@ -6,6 +6,12 @@
 
 Pemutar musik dan video. Frontend statis (`index.html`, `style.css`, `app.js`) dan dua fungsi server di `api/` supaya API key tidak terlihat di browser.
 
+## v6.9 - Fitur Musik (extra99.js / extra99.css)
+- Profil > **Fitur Musik** (dan Pengaturan): Kenali Lagu, Music Personality, Music Universe, Music Journal, Music Time Machine, plus jalan pintas ke AI DJ (Prompt to Playlist), Music Journey (Achievement), dan Ruang Dengar (Music Room).
+- **Kenali Lagu**: rekam ~10 detik lewat mikrofon, dikirim ke `/api/identify` (`lib/identify.js`, AudD). Isi `AUDD_API_TOKEN` di Vercel. APK: izin `RECORD_AUDIO` + `onPermissionRequest` ditambahkan di `build-apk.yml` (pasang APK baru).
+- **Terjemahan lirik diperbaiki**: endpoint `/api/translate` ternyata belum ada (tombol Terjemahan selalu gagal). Sekarang ada di `lib/translate.js` (AI Groq bila `GROQ_API_KEY`, kalau tidak Google/MyMemory tanpa key) dan bahasa tujuan bertambah (Jawa, Sunda, Jepang, Korea, Mandarin, Arab, Spanyol).
+- Semua endpoint baru lewat `api/misc.js` (tetap 12 fungsi Vercel). Uji: `node test/x99.js`, `node test/tr99.js`.
+
 ## Fitur (v2.4, versi awal; lihat bagian v3.x–v4.x di bawah)
 - Kontrol di layar kunci dan notifikasi (Media Session), antrean (putar berikutnya, hapus), sleep timer, kecepatan putar 0.75x-2x, transisi halus fade in/out (Pengaturan)
 - Lirik otomatis dari LRCLIB (tanpa key), baris berjalan bila tersedia, ketuk baris untuk melompat

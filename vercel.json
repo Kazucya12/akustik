@@ -1,6 +1,11 @@
 {
   "functions": {
-    "api/jiosaavn.js": { "maxDuration": 60 }
+    "api/jiosaavn.js": {
+      "maxDuration": 60
+    },
+    "api/misc.js": {
+      "maxDuration": 30
+    }
   },
   "buildCommand": "node build.js",
   "outputDirectory": ".",
@@ -60,6 +65,14 @@
     {
       "source": "/api/stream",
       "destination": "/api/misc?m=stream"
+    },
+    {
+      "source": "/api/translate",
+      "destination": "/api/misc?m=translate"
+    },
+    {
+      "source": "/api/identify",
+      "destination": "/api/misc?m=identify"
     }
   ]
 }

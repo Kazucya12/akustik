@@ -1,0 +1,43 @@
+/* Uji /api/translate dan /api/identify (lib/translate.js, lib/identify.js) dengan fetch palsu. Jalankan: node test/tr99.js */
+let fail = 0; const ok = (v, m) => { console.log((v ? 'OK   ' : 'GAGAL') + ' ' + m); if (!v) fail++; };
+const mkRes = () => { const r = { code: 0, body: null, h: {} }; r.setHeader = (k, v) => { r.h[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
+const J = (o, st) => ({ ok: (st || 200) < 400, status: st || 200, json: async () => o });
+(async () => {
+  delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.KV_REST_API_URL;
+  const tr = require('../lib/translate'), idf = require('../lib/identify');
+  const lines = ['Hello darling', '', 'Take me home'];
+  let res = mkRes(); delete process.env.GROQ_API_KEY;
+  global.fetch = async (u) => { const q = decodeURIComponent(String(u).split('&q=')[1] || ''); return J([[[q === 'Hello darling' ? 'Halo sayang' : 'Bawa aku pulang', q]], null, 'en']); };
+  await tr({ method: 'POST', body: { tl: 'id', lines }, headers: {} }, res);
+  ok(res.code === 200 && res.body.by === 'google' && res.body.lines.length === 3, 'Google: jumlah baris sama dengan masukan');
+  ok(res.body.lines[0] === 'Halo sayang' && res.body.lines[1] === '' && res.body.lines[2] === 'Bawa aku pulang', 'Google: urutan benar, baris kosong tetap kosong');
+  ok(res.body.sl === 'en', 'Google: bahasa asal terdeteksi');
+  res = mkRes();
+  global.fetch = async (u) => { if (/translate\.googleapis/.test(u)) throw new Error('down'); return J({ responseData: { translatedText: 'Terjemahan MM' } }); };
+  await tr({ method: 'POST', body: { tl: 'id', lines }, headers: {} }, res);
+  ok(res.code === 200 && res.body.by === 'mymemory' && res.body.lines[0] === 'Terjemahan MM', 'Google gagal -> MyMemory');
+  res = mkRes(); process.env.GROQ_API_KEY = 'x';
+  global.fetch = async (u) => /groq/.test(u) ? J({ choices: [{ message: { content: JSON.stringify({ sl: 'en', lines: ['Halo sayang', 'Bawa aku pulang'] }) } }] }) : J({}, 500);
+  await tr({ method: 'POST', body: { tl: 'id', lines }, headers: {} }, res);
+  ok(res.body.by === 'ai' && res.body.lines.join('|') === 'Halo sayang||Bawa aku pulang', 'AI: dipetakan kembali ke posisi baris asli (kosong tetap kosong)');
+  res = mkRes();
+  global.fetch = async (u) => /groq/.test(u) ? J({ choices: [{ message: { content: JSON.stringify({ lines: ['hanya satu'] }) } }] }) : J([[['G', 'x']], null, 'en']);
+  await tr({ method: 'POST', body: { tl: 'id', lines }, headers: {} }, res);
+  ok(res.body.by === 'google', 'AI salah jumlah baris -> otomatis pakai Google');
+  res = mkRes(); await tr({ method: 'POST', body: { tl: 'xx yy', lines }, headers: {} }, res); ok(res.code === 400, 'kode bahasa aneh ditolak');
+  res = mkRes(); await tr({ method: 'GET', headers: {} }, res); ok(res.code === 405, 'GET ditolak');
+  res = mkRes(); global.fetch = async () => { throw new Error('mati'); }; delete process.env.GROQ_API_KEY;
+  await tr({ method: 'POST', body: { tl: 'id', lines }, headers: {} }, res); ok(res.code === 502, 'semua penyedia gagal -> 502 (aplikasi menampilkan "Terjemahan gagal")');
+  /* identify */
+  res = mkRes(); delete process.env.AUDD_API_TOKEN; await idf({ method: 'POST', body: {}, headers: {} }, res); ok(res.code === 501 && /AUDD_API_TOKEN/.test(res.body.error), 'tanpa token: 501 dengan petunjuk');
+  process.env.AUDD_API_TOKEN = 't'; const a = Buffer.alloc(5000, 1).toString('base64');
+  res = mkRes(); global.fetch = async () => J({ status: 'success', result: { title: 'Lathi', artist: 'Weird Genius', album: 'Lathi', release_date: '2020-02-14', song_link: 'https://lis.tn/x', apple_music: { artwork: { url: 'https://a.test/{w}x{h}.jpg' } } } });
+  await idf({ method: 'POST', body: { audio: a, mime: 'audio/wav' }, headers: {} }, res);
+  ok(res.body.found && res.body.title === 'Lathi' && res.body.year === '2020' && res.body.img === 'https://a.test/400x400.jpg', 'identify: hasil dipetakan');
+  res = mkRes(); global.fetch = async () => J({ status: 'success', result: null });
+  await idf({ method: 'POST', body: { audio: a, mime: 'audio/wav' }, headers: {} }, res); ok(res.code === 200 && res.body.found === false, 'identify: tidak dikenali -> found:false');
+  res = mkRes(); global.fetch = async () => J({ status: 'error', error: { error_code: 901 } });
+  await idf({ method: 'POST', body: { audio: a, mime: 'audio/wav' }, headers: {} }, res); ok(res.code === 429, 'identify: kuota habis -> 429');
+  res = mkRes(); await idf({ method: 'POST', body: { audio: 'abc' }, headers: {} }, res); ok(res.code === 400, 'identify: rekaman terlalu pendek ditolak');
+  console.log(fail ? '\n' + fail + ' uji gagal' : '\nSemua uji lolos'); process.exit(fail ? 1 : 0);
+})();

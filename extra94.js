@@ -478,8 +478,7 @@
   };
   W.x93rFind = function () {
     var i = $1('#x93rin'); if (!i || !i.value.trim()) return; var el = $1('#x93rr'); if (el) el.innerHTML = '<p class="x93n">Mencari…</p>';
-    ytSearch(i.value.trim()).then(async function (r) {
-      await Promise.all((r || []).slice(0, 6).map(function (t) { return t.url ? 0 : resolveRec(t); }));
+    ytSearch(i.value.trim()).then(function (r) {
       RM.res = (r || []).filter(function (t) { return t && !t.loc && (t.yt ? t.vid : t.url); }).slice(0, 6);
       if (el) el.innerHTML = RM.res.length ? '<div class="x93nx">' + RM.res.map(function (t, k) { return '<div><em>🎵</em><span>' + E(t.title) + '<small>' + E(t.artist) + '</small></span><button class="x93mini" onclick="x93rAdd(' + k + ')">' + (jm() && jm().role === 'host' ? 'Antrean' : 'Usulkan') + '</button></div>'; }).join('') + '</div>' : '<p class="x93n">Tidak ketemu.</p>';
     }).catch(function () { if (el) el.innerHTML = '<p class="x93n">Pencarian gagal.</p>'; });

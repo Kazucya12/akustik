@@ -5,7 +5,7 @@
 // /api/artist?src=yt&id=CHANNEL_ID       -> { tracks: [{..., yt, vid, rmx}] }   (video channel YouTube)
 // /api/artist?names=A~VID|B~VID|C&s=1   -> { res: { A: {id,name,img,subs}|null, ... }, quota }   (foto channel banyak artis; maks 25; s=1 = boleh pakai pencarian yang mahal)
 // /api/artist?src=yt&id=CHANNEL_ID&top=1 -> { tracks: [{id,title,artist,rmx,v,ts,d}] }  (lagu populer + terbaru, ±8 unit kuota)
-// Selain katalog Deezer, hanya YouTube (butuh YOUTUBE_API_KEY). Permintaan src=au lama dijawab kosong.
+// Hanya YouTube (butuh YOUTUBE_API_KEY). Permintaan src=au lama dijawab kosong.
 const UA = 'Loopify/4.5.6';
 const RMX = /\b(remix|mix|edit|bootleg|flip|rework|vip|mashup|slowed|sped up|nightcore)\b/i;
 
@@ -197,80 +197,13 @@ function tidy(rawTitle, rawArtist) {
   return { title: t || String(rawTitle || ''), artist: a || String(rawArtist || '') };
 }
 
-// ---- v4.63: katalog lagu dari Deezer (gratis, tanpa kunci, 50 permintaan/5 detik) untuk daftar hasil yang rapi seperti Spotify. ----
-// /api/artist?dsearch=kata -> [{ id, title, artist, album, img, d }]   (d = durasi detik; tanpa alamat putar, aplikasi mencari versi YouTube-nya saat diputar)
-const dzKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9À-￿]+/g, ' ').trim();   // versi (Live), (Remix) ikut dihitung: itu lagu yang berbeda
-async function deezerSearch(q, res) {
-  try {
-    const j = await jget('https://api.deezer.com/search?limit=40&q=' + encodeURIComponent(q), {}, 4500);
-    const seen = new Set(), out = [];
-    for (const x of Array.isArray(j.data) ? j.data : []) {
-      if (!x || x.type !== 'track' || !x.id || !x.artist || !x.title_short) continue;
-      const ver = clip(x.title_version, 40);
-      const title = clip(x.title_short + (ver ? ' ' + ver : ''), 160);
-      const k = dzKey(title) + '|' + dzKey(x.artist.name);
-      if (seen.has(k)) continue;                 // lagu yang sama di album/kompilasi lain
-      seen.add(k);
-      out.push({
-        id: String(x.id), title, artist: clip(x.artist.name, 100),
-        album: clip(x.album && x.album.title, 120), img: httpsOnly(x.album && (x.album.cover_medium || x.album.cover)),
-        d: x.duration > 0 ? x.duration : 0,
-        r: x.rank > 0 ? x.rank : 0,           // popularitas versi Deezer
-      });
-      if (out.length >= 25) break;
-    }
-    res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
-    res.status(200).json(out);
-  } catch (e) {
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json([]);                    // katalog gagal: aplikasi memakai hasil YouTube seperti biasa
-  }
-}
-
-// /api/artist?radio=nama -> { same: [...], similar: [...] }  (lagu artis itu + artis mirip, dari Deezer; tanpa kuota YouTube)
-async function deezerRadio(name, res) {
-  const dz = (p) => jget('https://api.deezer.com/' + p, {}, 4500);
-  const map = (x) => ({
-    id: String(x.id), title: clip(x.title, 160), artist: clip(x.artist && x.artist.name, 100),
-    album: clip(x.album && x.album.title, 120), img: httpsOnly(x.album && (x.album.cover_medium || x.album.cover)),
-    d: x.duration > 0 ? x.duration : 0, r: x.rank > 0 ? x.rank : 0,
-  });
-  const top = async (id, n) => ((await dz('artist/' + id + '/top?limit=' + n)).data || []).filter((x) => x && x.id && x.title && x.artist).map(map);
-  try {
-    const found = await dz('search/artist?limit=5&q=' + encodeURIComponent(name));
-    const a = (found.data || []).find((x) => x && /^\d+$/.test(String(x.id)) && dzKey(x.name) === dzKey(name));
-    if (!a) { res.setHeader('Cache-Control', 'public, s-maxage=3600'); res.status(200).json({ same: [], similar: [] }); return; }
-    const rel = await dz('artist/' + a.id + '/related?limit=5').catch(() => ({}));
-    const ids = (rel.data || []).filter((x) => x && /^\d+$/.test(String(x.id))).slice(0, 5).map((x) => x.id);
-    const r = await Promise.allSettled([top(a.id, 15), ...ids.map((id) => top(id, 4))]);
-    const val = r.map((x) => (x.status === 'fulfilled' ? x.value : []));
-    const similar = [];                              // bergiliran antar artis supaya tidak menumpuk satu nama
-    for (let i = 0; i < 4; i++) val.slice(1).forEach((l) => { if (l[i]) similar.push(l[i]); });
-    res.setHeader('Cache-Control', val[0].length ? 'public, s-maxage=86400, stale-while-revalidate=259200' : 'no-store');
-    res.status(200).json({ same: val[0], similar });
-  } catch (e) {
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json({ same: [], similar: [] });
-  }
-}
-
 module.exports = async (req, res) => {
   if (!(await require('./_rl')(req, res, 'ar', 60, 60))) return;
   const u = new URL(req.url, 'http://x').searchParams;
-  const ds = clip(u.get('dsearch'), 100);
-  if (ds) { await deezerSearch(ds, res); return; }
-  const ph = clip(u.get('photo'), 100);
-  if (ph) {                                          // foto artis dari Deezer (nama harus sama persis)
-    try {
-      const j = await jget('https://api.deezer.com/search/artist?limit=5&q=' + encodeURIComponent(ph), {}, 4500);
-      const a = (j.data || []).find((x) => x && dzKey(x.name) === dzKey(ph) && !/\/artist\/\//.test(String(x.picture_medium)));
-      if (!j.error) res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=259200');
-      res.status(200).json({ img: (a && httpsOnly(a.picture_medium)) || '' });
-    } catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ img: '' }); }
-    return;
-  }
-  const rd = clip(u.get('radio'), 100);
-  if (rd) { await deezerRadio(rd, res); return; }
+  // Deezer sudah dihapus: permintaan lama dijawab kosong (aplikasi memakai hasil JioSaavn)
+  if (u.get('dsearch')) { res.status(200).json([]); return; }
+  if (u.get('photo')) { res.status(200).json({ img: '' }); return; }
+  if (u.get('radio')) { res.status(200).json({ same: [], similar: [] }); return; }
   const q = clip(u.get('q'), 100), id = clip(u.get('id'), 60), src = u.get('src') === 'yt' ? 'yt' : 'au';
   const name = clip(u.get('name'), 100);
   const n = Math.min(30, Math.max(1, parseInt(u.get('n'), 10) || 8));

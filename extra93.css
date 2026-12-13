@@ -211,6 +211,3 @@ html.x95in #x19b{display:none!important}
 /* header yang menempel di atas (logo, tombol tema, foto profil) tadinya tanpa latar sehingga menimpa kartu saat di-scroll */
 #v>.hd{background:color-mix(in srgb,var(--bg) 97%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;padding-bottom:10px;margin-bottom:8px}
 #v.s75>.hd{box-shadow:0 1px 0 rgba(127,127,127,.14)}
-
-/* Header menempel sampai tepi atas: tidak ada celah tempat isi beranda tembus */
-#app #v>.hd{--ht:max(16px,env(safe-area-inset-top));top:calc(-1 * var(--ht))!important;margin-top:calc(-1 * var(--ht));padding-top:calc(var(--ht) + 4px)!important;background:var(--bg)!important}

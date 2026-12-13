@@ -83,15 +83,11 @@
     }
     return _rr(t);
   };
-  /* audio langsung gagal (link kedaluwarsa/diblokir): pindah ke versi YouTube */
+  /* audio langsung gagal (link kedaluwarsa/diblokir): beri tahu pengguna */
   B.addEventListener('error', function () {
     var t = cur;
     if (!t || !t.jio || !t.url || t._fb || act !== B) return;
     t._fb = 1; delete t.url; t.rec = 1;
-    _rr(t).then(function (ok) {
-      if (cur !== t) return;
-      if (ok && t.yt) playV(q, qi, 1);
-      else toast('Lagu ini tidak bisa diputar');
-    });
+    toast('Lagu ini tidak bisa diputar');
   });
 })();

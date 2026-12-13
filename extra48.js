@@ -116,12 +116,7 @@
       });
     });
   }
-  function ensureIt(q){
-    if(IT[q]!==undefined||norm(q).length<3)return;
-    IT[q]=null;
-    var done=function(a){IT[q]=Array.isArray(a)?a:[];sched()};
-    try{fetch('/api/artist?asearch='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(done)}catch(e){done([])}
-  }
+  function ensureIt(q){IT[q]=IT[q]||[]}
   function albumsFor(q){
     var out=[],seen={},names={};
     (window.x16A||[]).filter(function(a){return a&&a.src=='yt'&&a.id}).slice(0,3).forEach(function(a,ai){

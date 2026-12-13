@@ -2,7 +2,7 @@
    - Lagu ganti/mulai : pil membesar (foto penyanyi, judul, lirik berjalan, seekbar, prev/play/next), lalu mengecil sendiri.
    - Pil kecil        : foto + equalizer animasi. Ketuk untuk membuka, tahan untuk putar/jeda.
    - Lirik            : tersinkron (LRC) dengan baris aktif di tengah, ketuk baris = lompat. Lirik biasa bergulir mengikuti progres.
-   - Foto             : cover asli lagu; kalau tidak ada / video YouTube, dipakai inisial penyanyi.
+   - Foto             : cover asli lagu; kalau tidak ada / video YouTube, dicari foto yang cocok dengan penyanyi (iTunes), lalu inisial penyanyi.
    - Ringan           : animasi hanya transform/opacity, update progres via requestAnimationFrame hanya saat terbuka dan memutar.
    Mati lewat cfg.npn=false. Dimuat setelah extra14.js. */
 (function(){
@@ -59,12 +59,40 @@
     if(src===coverSrc)return;coverSrc=src;
     [el.c,el.c2,el.bg].forEach(function(im){im.onerror=function(){this.onerror=null;this.src=fb};im.src=src});
   }
+  async function itunes(term,entity){
+    var ctl=typeof AbortController==='function'?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},7000);
+    try{
+      var r=await fetch('https://itunes.apple.com/search?media=music&limit=8&entity='+entity+'&term='+encodeURIComponent(term),ctl?{signal:ctl.signal}:{});
+      if(!r.ok)return null;var j=await r.json();return j.results||[];
+    }catch(e){return null}finally{clearTimeout(to)}
+  }
+  function pickArt(rs,a,ti){
+    var na=norm(a),nt=norm(ti),best=null;
+    for(var i=0;i<(rs||[]).length;i++){
+      var r=rs[i],ra=norm(r.artistName),rt=norm(r.trackName||r.collectionName);
+      var am=!!(na&&ra&&(ra.indexOf(na)>=0||na.indexOf(ra)>=0)),tm=!!(nt&&rt&&(rt.indexOf(nt)>=0||nt.indexOf(rt)>=0));
+      if(na?am:tm){if(!best)best=r;if(am&&tm){best=r;break}}
+    }
+    var u=best&&best.artworkUrl100;
+    return(u&&/^https:\/\/[^\/]*mzstatic\.com\//.test(u))?u.replace(/\/\d+x\d+bb\.(jpg|png)/,'/600x600bb.$1'):'';
+  }
+  async function findArt(w,key,id){
+    var u='',rs=await itunes((w.a+' '+w.t).trim(),'song');
+    if(rs===null)return;                                   /* jaringan gagal: coba lagi lain waktu */
+    u=pickArt(rs,w.a,w.t);
+    if(!u&&w.a){rs=await itunes(w.a,'album');if(rs===null)return;u=pickArt(rs,w.a,'')}
+    if(!u){artNeg[key]=1;return}
+    artC[key]=u;saveArt();
+    if(cur&&cur.id===id)setCover(u,initials(w.a||w.t));
+  }
   function coverFor(t){
     var w=who(t),key=norm(w.a)+'|'+norm(w.t),fb=initials(w.a||t.artist||t.title);
     var real=t.img&&!/icon-(192|512)|maskable/.test(t.img)&&!t.yt;
     if(real){setCover(t.img,fb);return}
     if(artC[key]){setCover(artC[key],fb);return}
     setCover((t.yt&&t.img)?t.img:fb,fb);                    /* sementara: thumbnail video / inisial penyanyi */
+    if(artNeg[key]||(!w.a&&!w.t)||t.radio)return;
+    findArt(w,key,t.id).catch(function(){});
   }
 
   /* ---------- lirik ---------- */

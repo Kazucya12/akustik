@@ -170,7 +170,7 @@ window.plCv=i=>{
       /* buang lagu yang judulnya sama / turunan dari judul yang diketuk ("Noah", "Noah (Live)", dst.), karena itu bukan lagu terkait */
       const sameTitle=x=>{const n=norm(x.title);return !n||n===nt||(nt.length>=3&&(n.startsWith(nt+' ')||n.endsWith(' '+nt)))};
       const seen=new Set([nt]);
-      const take=(arr,max)=>{const o=[];(arr||[]).forEach(x=>{if(o.length>=max||!x||!(x.yt||x.url)||x.id==t.id||BAD.test(x.title)||sameTitle(x))return;const n=norm(x.title);if(seen.has(n))return;seen.add(n);o.push(x)});return o};
+      const take=(arr,max)=>{const o=[];(arr||[]).forEach(x=>{if(o.length>=max||!x||!(x.yt||x.url||x.jid)||x.id==t.id||BAD.test(x.title)||sameTitle(x))return;const n=norm(x.title);if(seen.has(n))return;seen.add(n);o.push(x)});return o};
       const kw=String(typeof lq=='string'?lq:'').trim();
       /* 1. suasana/kata kunci yang sama: lagu lain dari hasil pencarian itu (mis. "galau" -> lagu galau lainnya) */
       /* 0. YouTube Music: lagu terkait asli (tanpa kuota API); bila sudah cukup, pencarian YouTube biasa dilewati */

@@ -1,174 +1,59 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
-<title>ChatHub – Chat. Connect. Together.</title>
-<meta name="claude:search" content="ChatHub adalah aplikasi messenger premium berbahasa Indonesia bertema teal laut dengan efek kaca. Bisa masuk dengan OTP, mengobrol, berbagi file, story, panggilan, kunci aplikasi, personalisasi tema (Aqua Dream, Ocean Minimal, Forest Night, Galaxy Blue), Kapsul Waktu, mini game, dan stiker buatan sendiri. Mirip WhatsApp atau Telegram.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#031620">
-<script>try{var t=JSON.parse(localStorage.getItem("nexora_tema")||"{}"),m=t.t||"system",r=document.documentElement,l=m=="system"?matchMedia("(prefers-color-scheme: light)").matches:m=="light";r.dataset.theme=l?"light":"dark";if(localStorage.getItem("nexora_amoled"))r.setAttribute("data-amoled","");document.querySelector("meta[name=theme-color]").content=l?"#f3fcfd":"#031620"}catch(e){}</script>
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="fitur2.css">
-<link rel="stylesheet" href="fitur3.css">
-<link rel="stylesheet" href="fitur4.css">
-<link rel="stylesheet" href="fitur5.css">
-<link rel="stylesheet" href="fitur6.css">
-<link rel="stylesheet" href="fitur7.css">
-<link rel="stylesheet" href="fitur8.css">
-<link rel="stylesheet" href="fitur9.css">
-<link rel="stylesheet" href="fitur10.css">
-<link rel="stylesheet" href="fitur11.css">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
-<link rel="stylesheet" href="fitur22.css">
-<link rel="stylesheet" href="fitur23.css">
-<link rel="stylesheet" href="fitur24.css">
-<link rel="stylesheet" href="fitur25.css">
-<link rel="stylesheet" href="fitur26.css">
-<link rel="stylesheet" href="fitur27.css">
-<link rel="stylesheet" href="fitur28.css">
-<link rel="stylesheet" href="fitur32.css">
-<link rel="stylesheet" href="fitur35.css">
-<link rel="stylesheet" href="fitur36.css">
-<link rel="stylesheet" href="fitur37.css">
-<link rel="stylesheet" href="fitur38.css">
-<link rel="stylesheet" href="fitur43.css">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="fitur44.css">
-<link rel="stylesheet" href="fitur46.css">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="fitur47.css">
-<link rel="stylesheet" href="fitur48.css">
-<link rel="stylesheet" href="fitur49.css">
-<link rel="stylesheet" href="fitur52.css">
-<link rel="stylesheet" href="fitur53.css">
-<link rel="stylesheet" href="fitur54.css">
-<link rel="stylesheet" href="fitur56.css">
-<link rel="stylesheet" href="fitur57.css">
-<link rel="stylesheet" href="fitur58.css">
-<link rel="stylesheet" href="fitur59.css">
-<link rel="stylesheet" href="fitur61.css">
-<link rel="stylesheet" href="fitur63.css">
-</head>
-<body>
-<div id="app">
- <section class="scr on" id="splash">
-<svg class="sky49" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<g class="star"><circle cx="23" cy="41" r="1.6"/><circle cx="120" cy="192" r="0.8"/><circle cx="217" cy="343" r="0.8"/><circle cx="314" cy="494" r="0.8"/><circle cx="21" cy="5" r="1.6"/><circle cx="118" cy="156" r="0.8"/><circle cx="215" cy="307" r="0.8"/><circle cx="312" cy="458" r="0.8"/><circle cx="19" cy="609" r="1.6"/><circle cx="116" cy="120" r="0.8"/><circle cx="213" cy="271" r="0.8"/><circle cx="310" cy="422" r="0.8"/><circle cx="17" cy="573" r="1.6"/><circle cx="114" cy="84" r="0.8"/><circle cx="211" cy="235" r="0.8"/><circle cx="308" cy="386" r="0.8"/><circle cx="15" cy="537" r="1.6"/><circle cx="112" cy="48" r="0.8"/><circle cx="209" cy="199" r="0.8"/><circle cx="306" cy="350" r="0.8"/><circle cx="13" cy="501" r="1.6"/><circle cx="110" cy="12" r="0.8"/><circle cx="207" cy="163" r="0.8"/><circle cx="304" cy="314" r="0.8"/><circle cx="11" cy="465" r="1.6"/><circle cx="108" cy="616" r="0.8"/><circle cx="205" cy="127" r="0.8"/><circle cx="302" cy="278" r="0.8"/><circle cx="9" cy="429" r="1.6"/><circle cx="106" cy="580" r="0.8"/><circle cx="203" cy="91" r="0.8"/><circle cx="300" cy="242" r="0.8"/><circle cx="7" cy="393" r="1.6"/><circle cx="104" cy="544" r="0.8"/></g>
-<path class="arc" d="M-20 115Q95 95 140-10"/>
-<g class="fl" transform="translate(36 110) scale(0.95)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><circle cx="30" cy="16" r="8"/><path d="M16 36q14-18 28 0z"/></g>
-<g class="fl" transform="translate(318 158) scale(0.85)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><path d="M30 34C8 20 18 6 30 17 42 6 52 20 30 34z"/></g>
-<g class="fl" transform="translate(14 425) scale(0.8)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><circle cx="18" cy="22" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="42" cy="22" r="4"/></g>
-<circle class="planet" cx="470" cy="850" r="290"/>
-<path class="arc" d="M-20 700C90 760 180 660 410 630"/><path class="arc thin" d="M-20 735C110 790 220 690 410 665"/>
-</svg>
-<div class="c49">
-<svg class="mark49" viewBox="0 0 260 180" role="img" aria-label="ChatHub">
-<defs><linearGradient id="g49" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
-<path class="back" d="M130 55h50q28 0 28 28v32q0 26-26 28l6 28-32-28h-26q-28 0-28-28V83q0-28 28-28z"/>
-<path class="front" d="M86 22h60q34 0 34 34v36q0 34-34 34h-40l-34 28 6-32q-22-8-22-30V56q0-34 30-34z"/>
-<circle class="dot" cx="90" cy="74" r="10"/><circle class="dot" cx="119" cy="74" r="10"/><circle class="dot" cx="148" cy="74" r="10"/>
-<ellipse class="ring" cx="130" cy="100" rx="122" ry="34" transform="rotate(-15 130 100)" pathLength="100"/>
-</svg>
-<h1>Chat<em>Hub</em></h1><p class="tag">Chat. Connect. Together.</p>
-<div class="bar49"><i></i></div>
-<div class="safe49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5zM8 12l3 3 5-6"/></svg><span>Pesan lebih aman<br>dan menyenangkan</span></div>
-</div></section>
+<html lang="id" data-t="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loopify - Musik gratis, tanpa iklan</title>
+<meta name="description" content="Loopify: pemutar musik dan video gratis, tanpa iklan, bisa offline. Lirik otomatis, equalizer, dan playlist.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Loopify"><meta property="og:locale" content="id_ID"><meta property="og:title" content="Loopify - Musik gratis, tanpa iklan"><meta property="og:description" content="Putar lagu penuh dan video, lengkap dengan lirik otomatis, equalizer, dan mode offline. Pasang di layar utama.">
+<meta property="og:url" content="https://loopify1.vercel.app/"><meta property="og:image" content="https://loopify1.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Loopify - Musik gratis, tanpa iklan"><meta name="twitter:description" content="Pemutar musik dan video gratis dengan lirik otomatis dan mode offline."><meta name="twitter:image" content="https://loopify1.vercel.app/og.png">
 
- <section class="scr" id="onb"><div class="center"><div class="hero" id="hero">💬</div><h2 id="ot">Terhubung dengan Semua Orang</h2><p class="mu" id="od">Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.</p><div class="dots" id="dots"><i class="on"></i><i></i><i></i></div></div>
-  <div class="pad" style="flex:none"><button class="btn" id="nx">Mulai</button><button class="mu" onclick="mode('in');go('login')">Lewati</button></div></section>
-
- <section class="scr" id="login"><div class="pad" style="align-items:center;text-align:center;overflow:auto"><div class="logo" style="width:56px;height:56px;font-size:34px;border-radius:16px;margin-top:auto;flex:none"><b>C</b></div><h2 id="jd"></h2><p class="mu" id="js"></p>
-  <input class="fld" id="rn" placeholder="Nama lengkap" maxlength="30" autocomplete="name"><input class="fld" id="em" placeholder="Email atau No. HP" autocomplete="username"><input class="fld" type="password" id="pw" placeholder="Kata sandi (min. 8 karakter)"><input class="fld" type="password" id="pw2" placeholder="Ulangi kata sandi" autocomplete="new-password">
-  <label class="mu" id="rm"><input type="checkbox" id="ing" checked> Ingat saya · <button type="button" onclick="mode('lupa')">Lupa kata sandi?</button></label>
-  <p id="er" role="alert" style="color:#ff6b81;font-size:13px"></p><button class="btn" id="ok" onclick="kirim()"></button><button class="mu" id="ganti" onclick="mode(md=='in'?'up':'in')"></button><button class="btn g" onclick="tamu()" style="margin-bottom:auto">👀 Masuk sebagai Pengunjung</button></div></section>
-
- <section class="scr" id="otp"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><div style="font-size:54px">🛡️</div><h2>Verifikasi Akun</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke nomormu</p>
-  <div class="otp" id="ob"></div><p class="mu" id="rs" onclick="if(sec<=0)kode()"></p><p class="mu" id="dm"></p><button class="btn" id="vf">Verifikasi</button></div></section>
-
- <section class="scr" id="prof"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><h2>Lengkapi Profilmu</h2><p class="mu">Tambahkan foto dan nama</p><div class="ring"><div class="av" style="width:96px;height:96px;font-size:34px;background:linear-gradient(135deg,#ff7eb3,#7b4dff)">👤</div></div>
-  <input class="fld" id="nm" placeholder="Nama lengkap" maxlength="30"><input class="fld" placeholder="Bio (opsional)" id="bio" maxlength="80"><button class="btn" onclick="selesai()">Lanjutkan</button></div></section>
-
- <section class="scr" id="main">
-  <div id="gb" hidden><span>👀 Mode Pengunjung · data tidak disimpan</span><button onclick="keluar()">Daftar</button></div>
-  <div id="p0" class="pane" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
-  <div id="p1" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
-  <div id="p2" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
-  <div id="p3" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
-  <nav class="nav" id="nav"></nav></section>
-
- <section class="scr" id="chat"><div class="empty"><div class="logo"><b>C</b></div><b>ChatHub Web</b><span>Pilih obrolan untuk mulai</span></div></section>
- <section class="scr" id="sub"></section>
- <section class="scr" id="story"></section>
-</div>
-<div id="toast"></div>
-<script src="app.js"></script>
-<script src="fitur.js"></script>
-<script src="fitur2.js"></script>
-<script src="fitur3.js"></script>
-<script src="fitur4.js"></script>
-<script src="fitur5.js"></script>
-<script src="fitur6.js"></script>
-<script src="fitur7.js"></script>
-<script src="fitur8.js"></script>
-<script src="fitur9.js"></script>
-<script src="fitur10.js"></script>
-<script src="fitur11.js"></script>
-<script src="supabase.js"></script>
-<script src="config.js"></script>
-<script src="nxotp.js"></script>
-<script src="fitur12.js"></script>
-<script src="fitur13.js"></script>
-<script src="fitur14.js"></script>
-<script src="fitur15.js"></script>
-<script src="fitur16.js"></script>
-<script src="fitur17.js"></script>
-<script src="fitur18.js"></script>
-<script src="fitur19.js"></script>
-<script src="fitur20.js"></script>
-<script src="fitur21.js"></script>
-<script src="fitur22.js"></script>
-<script src="fitur23.js"></script>
-<script src="fitur24.js"></script>
-<script src="fitur25.js"></script>
-<script src="fitur26.js"></script>
-<script src="fitur27.js"></script>
-<script src="fitur28.js"></script>
-<script src="fitur30.js"></script>
-<script src="fitur31.js"></script>
-<script src="fitur32.js"></script>
-<script src="fitur33.js"></script>
-<script src="fitur34.js"></script>
-<script src="fitur35.js"></script>
-<script src="fitur36.js"></script>
-<script src="fitur38.js"></script>
-<script src="fitur39.js"></script>
-<script src="fitur40.js"></script>
-<script src="fitur41.js"></script>
-<script src="fitur42.js"></script>
-<script src="fitur43.js"></script>
-<script src="fitur45.js"></script>
-<script src="fitur46.js"></script>
-<script src="fitur47.js"></script>
-<script src="fitur48.js"></script>
-<script src="fitur49.js"></script>
-<script src="fitur50.js"></script>
-<script src="fitur51.js"></script>
-<script src="fitur52.js"></script>
-<script src="fitur53.js"></script>
-<script src="fitur54.js"></script>
-<script src="fitur55.js"></script>
-<script src="fitur56.js"></script>
-<script src="fitur57.js"></script>
-<script src="fitur58.js"></script>
-<script src="fitur59.js"></script>
-<script src="fitur60.js"></script>
-<script src="fitur62.js"></script>
-<script src="fitur63.js"></script>
-<script src="fitur64.js"></script>
-<script src="fitur65.js"></script>
-<script src="fitur66.js"></script>
-</body>
-</html>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#060928"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loopify.css"><style id="splash-css">
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg,#080b1d);color:var(--tx,#e9ecff);transition:opacity .8s ease,visibility .8s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-lg{width:108px;height:108px;overflow:visible;opacity:0;transform:scale(.6);animation:spPop .7s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes spPop{to{opacity:1;transform:none}}
+#splash .sp-r1,#splash .sp-r2,#splash .sp-pl{transform-box:view-box;transform-origin:60px 60px}
+#splash .sp-r1{animation:spSpin 1.5s linear infinite}
+#splash .sp-r2{animation:spSpin 2.4s linear infinite reverse}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+#splash .sp-pl{animation:spBeat 1.2s ease-in-out infinite}
+@keyframes spBeat{0%,100%{transform:scale(.92)}50%{transform:scale(1.07)}}
+#splash:before{content:"";position:absolute;top:50%;left:50%;width:280px;height:280px;margin:-150px 0 0 -140px;border-radius:50%;background:radial-gradient(circle,var(--p,#ff8a5b),transparent 65%);opacity:.16;animation:spGlow 2.6s ease-in-out infinite}
+@keyframes spGlow{0%,100%{transform:scale(.8);opacity:.1}50%{transform:scale(1.15);opacity:.24}}
+#splash .sp-n{display:flex;font:700 42px/1.15 Sora,system-ui,sans-serif;letter-spacing:.04em}
+#splash .sp-n span{display:inline-block;background:linear-gradient(180deg,var(--p2,#ffb08a),var(--p,#ff8a5b));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:spLetter .7s calc(.25s + var(--i)*.08s) cubic-bezier(.2,.9,.3,1.3) both,spWave 1.8s calc(1.4s + var(--i)*.1s) ease-in-out infinite}
+@keyframes spLetter{from{opacity:0;transform:translateY(26px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes spWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#splash .sp-t{font:600 11px Sora,system-ui,sans-serif;text-transform:uppercase;color:var(--mu,#9aa3e6);opacity:0;letter-spacing:.05em;animation:spTag .7s .8s ease forwards}
+@keyframes spTag{to{opacity:.9;letter-spacing:.3em}}
+#splash .sp-b{position:absolute;bottom:calc(48px + env(safe-area-inset-bottom,0px));width:160px;height:3px;border-radius:3px;background:rgba(127,127,160,.25);overflow:hidden}
+#splash .sp-b:after{content:"";position:absolute;top:0;left:0;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,var(--p2,#ffb08a),var(--p,#ff8a5b));transform:scaleX(0);transform-origin:left;animation:spFill 2.3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes spFill{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#splash .sp-r1,#splash .sp-r2,#splash .sp-pl{animation:none}#splash .sp-lg{animation:none;opacity:1;transform:none}#splash .sp-b:after{animation:none;transform:none}#splash .sp-n span{animation:none;opacity:1}#splash .sp-t{animation:none;opacity:.9;letter-spacing:.3em}#splash:before{animation:none}}
+</style>
+</head><body><div id="splash" aria-hidden="true"><svg class="sp-lg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--p2,#ffb08a)"/><stop offset="1" style="stop-color:var(--p,#ff8a5b)"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(127,127,160,.22)" stroke-width="5"/><circle class="sp-r1" cx="60" cy="60" r="52" fill="none" stroke="url(#spg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="120 207"/><circle class="sp-r2" cx="60" cy="60" r="40" fill="none" stroke="url(#spg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="55 196" opacity=".6"/><path class="sp-pl" d="M50 41v38l31-19z" fill="url(#spg)" stroke="url(#spg)" stroke-width="6" stroke-linejoin="round"/></svg><div class="sp-n" aria-label="Loopify"><span style="--i:0">L</span><span style="--i:1">o</span><span style="--i:2">o</span><span style="--i:3">p</span><span style="--i:4">i</span><span style="--i:5">f</span><span style="--i:6">y</span></div><div class="sp-t">Musik gratis, tanpa iklan</div><div class="sp-b"></div></div>
+<div id="app"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div id="v"></div>
+<div class="nav" id="nav"></div><div class="ov" id="sp"></div><div class="ov" id="pl"></div>
+<div class="ov" id="vo" style="z-index:22"><div class="hd"><button class="ib g" onclick="ovc()">‹</button><h3>Video</h3><button class="ib g" onclick="vBg()" title="Mode audio">🎧</button></div>
+<div class="vbox" id="vos"></div>
+<h3 id="vtt" style="margin-top:12px">Pilih video</h3><small id="vch">Cari video atau tempel link</small>
+<div class="ctl" style="margin:8px 0"><button onclick="vNext(-1)">&#9198;</button><button id="vsv" onclick="vSave()"></button><button onclick="vNext(1)">&#9197;</button></div>
+<div class="srch"><input id="vq" placeholder="Cari video atau tempel link" onkeydown="if(event.key=='Enter')vGo()"><button onclick="vGo()" style="color:var(--p2);font-weight:700">Cari</button></div>
+<div id="vr" style="margin-top:12px"></div></div><div class="ov" id="kr"></div>
+<div id="vh" class="vbox"><div id="player"></div></div><div class="mv" id="mv"><div style="flex:1;min-width:0"><b id="mvt" style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b><small>Mode audio</small></div><button class="ib g" id="mvp" onclick="vTog()"></button><button class="ib g" onclick="vBack()">▢</button><button class="ib g" onclick="vOff()">✕</button></div><div id="toast"></div>
+<input type="file" id="fi" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" hidden onchange="addF(this.files);this.value=''" multiple>
+<input type="file" id="fbk" accept=".json,application/json" hidden onchange="bkImp(this.files[0]);this.value=''">
+<input type="file" id="fpl" accept=".json,application/json" hidden onchange="plImp(this.files[0]);this.value=''">
+<input type="file" id="fd" webkitdirectory multiple hidden onchange="addF(this.files);this.value=''"></div>
+ <script src="loopify.js"></script><script>
+(function(){var s=document.getElementById('splash');if(!s)return;var done=0,seen=0;
+try{seen=sessionStorage.getItem('sp')}catch(e){}
+if(seen){if(s.parentNode)s.parentNode.removeChild(s);return}
+try{sessionStorage.setItem('sp','1')}catch(e){}
+function hide(){if(done)return;done=1;var w=Math.max(900,2400-Math.round(performance.now()));setTimeout(function(){s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},850)},w)}
+if(document.readyState=='complete')hide();else window.addEventListener('load',hide);
+setTimeout(hide,2400);})();
+</script>
+</body></html>

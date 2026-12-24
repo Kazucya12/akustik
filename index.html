@@ -33,6 +33,27 @@
 @keyframes spFill{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#splash .sp-r1,#splash .sp-r2,#splash .sp-pl{animation:none}#splash .sp-lg{animation:none;opacity:1;transform:none}#splash .sp-b:after{animation:none;transform:none}#splash .sp-n span{animation:none;opacity:1}#splash .sp-t{animation:none;opacity:.9;letter-spacing:.3em}#splash:before{animation:none}}
 </style>
+<style id="tema-foto">
+html:root,html:root[data-t]{--p:#e5383b;--p2:#ff6b6e;--g:linear-gradient(135deg,#ef4548,#d92a2e);--bg:#0e0e0f;--ov:#0e0e0f;--tx:#fff;--mu:#98989e;--c:rgba(255,255,255,.07);--b:rgba(255,255,255,.14);--nv:rgba(12,12,13,.97);--o1:#3a3a3e;--o2:#000;--o3:#000;--lgb:rgba(70,70,74,.45);--sh:none;color-scheme:dark}
+html,body,#app{background:#0e0e0f;color:#fff}
+#app .orb{display:none}
+#app{background:radial-gradient(130% 42% at 50% 0,#2b2b2e,#0e0e0f 70%)}
+#app .chip,#app .btn.g,#app .ib.g{border:1px solid var(--b);border-radius:99px;background:rgba(255,255,255,.05)}
+#app .chip.a{background:#fff;color:#000;border-color:#fff}
+#app .pbtn,#app .btn:not(.g){background:var(--g);color:#fff}
+#app .nav{left:0;right:0;bottom:0;border-radius:0;border:0;height:calc(70px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--nv);box-shadow:none}
+#app .nav button.a{color:#fff;transform:none}
+#app .nav button.a svg{fill:currentColor}
+#app .nav button.pbtn{color:#fff}
+#app .hd h2,#app .hd h3{font-weight:700;letter-spacing:-.01em}
+#sp.ov{background:radial-gradient(120% 60% at 30% 10%,#3a3a3d,#141415 70%)}
+#sp .disc{position:relative;width:min(70vw,270px);border:12px solid #1c1c1e;outline:2px solid rgba(255,255,255,.22);outline-offset:10px;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+#sp .disc:after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-23px 0 0 -23px;border:12px solid var(--p);border-radius:50%;background:#1c1c1e}
+#sp .bar{height:3px;background:rgba(255,255,255,.2)}
+#sp .bar u{background:#fff}
+#sp .ctl button{background:none;box-shadow:none;border:0;color:#fff}
+#sp .ctl button.m{width:72px;height:72px;border-radius:50%;background:rgba(229,56,59,.18);color:#ff5a5d}
+</style>
 </head><body><div id="splash" aria-hidden="true"><svg class="sp-lg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--p2,#ffb08a)"/><stop offset="1" style="stop-color:var(--p,#ff8a5b)"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(127,127,160,.22)" stroke-width="5"/><circle class="sp-r1" cx="60" cy="60" r="52" fill="none" stroke="url(#spg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="120 207"/><circle class="sp-r2" cx="60" cy="60" r="40" fill="none" stroke="url(#spg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="55 196" opacity=".6"/><path class="sp-pl" d="M50 41v38l31-19z" fill="url(#spg)" stroke="url(#spg)" stroke-width="6" stroke-linejoin="round"/></svg><div class="sp-n" aria-label="Loopify"><span style="--i:0">L</span><span style="--i:1">o</span><span style="--i:2">o</span><span style="--i:3">p</span><span style="--i:4">i</span><span style="--i:5">f</span><span style="--i:6">y</span></div><div class="sp-t">Musik gratis, tanpa iklan</div><div class="sp-b"></div></div>
 <div id="app"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div id="v"></div>
 <div class="nav" id="nav"></div><div class="ov" id="sp"></div><div class="ov" id="pl"></div>

@@ -1,0 +1,50 @@
+/* Unslop: hierarki beranda, satu aksen, tanpa glow/emoji dekoratif. Harus dimuat paling akhir. */
+html body{--u-a:var(--lf-icon-b,#ff765e);--u-line:color-mix(in srgb,var(--tx) 11%,transparent);--u-fill:color-mix(in srgb,var(--tx) 6%,transparent)}
+html body #app>.orb{display:none!important}
+html body .logo{letter-spacing:0!important;text-transform:none!important}
+
+/* urutan: musik dulu, fitur belakangan */
+html body #v.sp-home{display:flex!important;flex-direction:column}
+html body #v.sp-home>*{order:5;flex-shrink:0}
+html body #v.sp-home>.hd{order:0}
+html body #v.sp-home>div:has(.sp-hi){order:1}
+html body #v.sp-home>div:has(>.chips):not(.chips){order:2}
+html body #v.sp-home>.x33g{order:3}
+html body #v.sp-home>div:has(.x85j){order:7}
+html body #v.sp-home>div:has(.x93h){order:8}
+html body #v.sp-home>div:has(>button.btn.g:only-child){order:9}
+html body #v.sp-home>.pcard{order:10}
+
+html body .sp-hi{font-size:28px!important;letter-spacing:-.02em}
+html body .sp-g{gap:8px!important}
+html body .sp-g>*{background:var(--u-fill)!important;border:0!important;border-radius:6px!important;box-shadow:none!important;min-height:48px!important;height:48px!important}
+html body .sp-g>* *{background:transparent!important}
+html body .chip{border:0!important;background:var(--u-fill)!important;box-shadow:none!important}
+html body .chip.a{background:var(--tx)!important;color:var(--bg)!important}
+
+/* ajakan sesuai waktu: satu baris, bukan spanduk */
+html body .x33g{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:4px 16px!important;margin:4px 0!important}
+html body .x33g::before,html body .x33g::after,html body .x33g .e{display:none!important}
+html body .x33g b{display:block;font-size:14px!important;font-weight:400!important;color:var(--mu)}
+html body .x33g .btn{background:none!important;box-shadow:none!important;padding:6px 0!important;width:auto!important;min-height:0!important;color:var(--u-a)!important}
+
+html body .btn,html body .btn.g{box-shadow:none!important;animation:none!important;background-image:none!important;border-radius:999px!important}
+html body .btn:not(.g){background-color:var(--u-a)!important;color:#1c0f0a!important}
+html body .x33g .btn{background-color:transparent!important;color:var(--u-a)!important}
+html body .btn::before,html body .btn::after{display:none!important}
+html body .sec h3{font-size:20px!important;letter-spacing:-.01em}
+
+/* kartu fitur jadi daftar menu */
+html body .x85j{background:none!important;border:0!important;border-top:1px solid var(--u-line)!important;border-radius:0!important;box-shadow:none!important;padding:14px 0!important}
+html body .x85e,html body .x93h i{display:none!important}
+html body .x85r,html body .x93h{display:flex!important;flex-direction:column!important;gap:0!important}
+html body .x85r>*,html body .x93h>*,html body .x93h>div>button{width:100%!important;text-align:left!important;background:none!important;border:0!important;border-top:1px solid var(--u-line)!important;border-radius:0!important;box-shadow:none!important;padding:13px 0!important;margin:0!important;min-height:0!important}
+html body .x93h>div>button{border-top:0!important;padding:0!important}
+
+html body .pcard{background:none!important;border:0!important;box-shadow:none!important}
+html body #nav{background:var(--bg)!important;border:0!important;border-top:1px solid var(--u-line)!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}
+html body #nav .pbtn{box-shadow:none!important;background:var(--tx)!important;color:var(--bg)!important}
+html body .btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
+html body .x33g .btn{justify-content:flex-start}
+html body .btn svg{margin:0!important;vertical-align:0!important;position:static!important}
+html body .x33g{padding:4px 0!important}
